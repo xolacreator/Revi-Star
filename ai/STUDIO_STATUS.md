@@ -1,5 +1,5 @@
 # STUDIO STATUS — Harmony Harbor (Reventure)
-_Last updated: 2026-07-16 · Live build: **v92** · Branch: `claude/laughing-volta-zjpVH`_
+_Last updated: 2026-12-26 · Live build: **v100** · Branch: `claude/laughing-volta-zjpVH`_
 _Live URL: https://xolacreator.github.io/revi-star/ (GitHub Pages, auto-deploy on push)_
 
 ## What the product is right now
@@ -13,7 +13,7 @@ questions/day across 9 phonics skill types with difficulty progression.
 | System | State |
 |---|---|
 | Visual identity | Claude Design flow 1b→2b→3c→4a: Concert title/challenge/star-check, Storybook transform, Aurora reward (v83–v86) |
-| 3D world | Lighthouse landmark, dressed plaza (lamps/bunting/benches/planters/crates), 6 swaying trees, houses w/ lit windows, neon skyline, ambient life (butterflies, birds, motes, footstep flowers) (v85) |
+| 3D world | `cinema.js` renderer (v100): procedural PBR surfaces, HDR sky per hour, reflecting sea, soft shadows, volumetric light, bloom + grade, automatic quality tiers. Lighthouse landmark, four themed buildings, trees, lamps, benches, planters |
 | Cast presence | Rigged GLB hero + weekly guide + ambient idols (Mira/Zoey) with idle/dance/wave + voiced tap-greetings (v87) |
 | Delight layer | All props tappable (pop+sparkle+chirp+haptic); sparkle burst + coach hop on correct answers (v80, v87) |
 | Economy | Stars: +1/correct answer, +1/world sparkle. **Star Shop** (first enterable building): fireworks, 3 equip trails, plaza balloons, Twinkle's bow; purchases persist (v88) |

@@ -146,3 +146,26 @@ the equipped item's icon bounces, unaffordable items dim instead of
 relying on a text refusal. aria-labels added for screen readers.
 No new VO clips landed this cycle (still 175/540) — both features were
 chosen precisely because they need none.
+
+## 2026-12-26 — v100 Cinema Pass (founder request: the "12 techniques" reel)
+New module `cinema.js` owns all rendering; a1.js keeps the game. All 12:
+procedural noise, normal maps, roughness maps, AO (baked seams + contact
+shade), HDR sky lighting the scene via PMREM, filtered soft shadows, planar
+reflection (sea + plaza puddles), subsurface glow (leaves, petals, creatures,
+characters), pooled particles, volumetric beams (lighthouse, lamps, city),
+edge-only motion blur (off under prefers-reduced-motion), HDR bloom + grade.
+Replaced: painted sky, flat water disc, canvas plaza, sphere trees, ball
+flowers, per-spark meshes. Gloom is now a moonlit night; bloom goes to a
+morning/day/evening palette, which closes the deferred per-hour sky item.
+Camera aims slightly past the hero (more town, less empty water). The two
+trees on the camera side hid the hero, so they moved behind the lighthouse.
+Quality tiers high/mid/low step down automatically and are remembered for
+3 days. Flags: `?q=high|mid|low`, `?hour=0-23`; `?fps=1` shows the tier.
+Draw calls from spawn: ~255-300 high (was 106-113), 121 low.
+Verified headless: full day 4 (21/21, reward, day gate), shop, landscape,
+reduced motion, GPU context loss, automatic step-down. NOT verified: frame
+rate, heat or battery on a real phone.
+Debt: `?bg=` image is not reflected in the sea; bunting is still edge-on.
+Fixed on the way: the hero's colours were left almost black after every
+transformation (the pulse overwrote a baked emissive material); the
+lighthouse never relit on days 2 and 3; HUD "Harmony" label was clipped.

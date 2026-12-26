@@ -6,6 +6,7 @@
 // =====================================================================
 import * as THREE from './vendor/three.module.min.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { createCinema } from './cinema.js'; // the harbor's look: textures, sky, water, light, lens
 
 const $ = (id) => document.getElementById(id);
 const QS = new URLSearchParams(location.search);
@@ -25,6 +26,7 @@ let state = load() || {
 };
 if(!state.shop) state.shop={owned:[],trail:null}; // Star Shop: purchases persist across days
 if(!state.v) state.v=1; // save-schema version — bump with a migrate step when the shape changes
+// ?q=high|mid|low pin render quality · ?hour=0-23 preview the time-of-day sky
 // Debug QS flags: ?day=N jump to day (testing week 2+) · ?fps=1 perf overlay · ?hero3d=0 blob hero
 // ?allskills=1 bypass voiced-only filter · ?observe=1 researcher bar · ?bg=<url> custom sky · ?hero=<url> custom rig
 let events = (()=>{ try{ return JSON.parse(localStorage.getItem(EKEY))||[]; }catch(e){ return []; } })();
@@ -164,20 +166,19 @@ function collectStar(pos){ burst(pos,'#FFD24D',14); collectChime(); haptic(12); 
 
 // ---------------- Renderer / scene ----------------
 const root=$('scene-root');
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; root.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'}); // cinema.js antialiases its own HDR target
+renderer.shadowMap.enabled=true; root.appendChild(renderer.domElement);
 const scene=new THREE.Scene();
-const FOG_GRAY=new THREE.Color('#b9b3c6'), FOG_BRIGHT=new THREE.Color('#cdefff');
-scene.background=FOG_GRAY.clone(); scene.fog=new THREE.Fog(FOG_GRAY.clone(),22,60);
+scene.fog=new THREE.Fog('#4b5494',26,95);
 const camera=new THREE.PerspectiveCamera(56, innerWidth/innerHeight,0.1,200);
 const CAM_OFF=new THREE.Vector3(0,6.9,13.6); // lower, more cinematic angle: shows the skyline + town, not just ground
 // ---- Stylized 3-point lighting (warm KEY / cool-blue FILL / purple RIM) — HUNTRIX stage look ----
 const hemi=new THREE.HemisphereLight('#eaf2ff','#b6a9d8',0.45); scene.add(hemi); // soft ambient keeps characters readable
 const sun=new THREE.DirectionalLight('#fff0d0',1.0); sun.position.set(8,16,6); sun.castShadow=true; // KEY (warm)
-sun.shadow.mapSize.set(1024,1024); sun.shadow.camera.left=-22; sun.shadow.camera.right=22; sun.shadow.camera.top=22; sun.shadow.camera.bottom=-22; scene.add(sun);
+scene.add(sun);
 const fillLight=new THREE.DirectionalLight('#5a8cff',0.38); fillLight.position.set(-9,5,7); scene.add(fillLight); // FILL (cool blue)
 const rimLight=new THREE.DirectionalLight('#b06aff',0.7); rimLight.position.set(-4,7,-10); scene.add(rimLight); // RIM (purple) — supernatural edge
+const cine=createCinema({renderer,scene,camera,qs:QS,lights:{hemi,sun,fill:fillLight,rim:rimLight}});
 // ---- Cheap stylized "bloom": additive glow sprites on emissive focal points (mobile-friendly, no post FX) ----
 function glowTex(){ const cv=document.createElement('canvas'); cv.width=cv.height=64; const x=cv.getContext('2d'); const g=x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(0.4,'rgba(255,255,255,0.5)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,64,64); return new THREE.CanvasTexture(cv); }
 const GLOW_TEX=glowTex();
@@ -218,61 +219,42 @@ function addOutline(mesh,color='#2a2138',thk=0.022){ try{
 }catch(e){} }
 
 const WORLD_R=20;
-// ---- Procedural ground textures (canvas, no art files): a magic plaza + rippling water ----
-function dockTex(){ const s=512,cv=document.createElement('canvas'); cv.width=cv.height=s; const x=cv.getContext('2d'),c=s/2;
-  let g=x.createRadialGradient(c,c,0,c,c,c); g.addColorStop(0,'#fbeacc'); g.addColorStop(0.7,'#f0dcbb'); g.addColorStop(1,'#e6cda4'); x.fillStyle=g; x.fillRect(0,0,s,s);
-  x.strokeStyle='rgba(150,110,70,0.30)'; x.lineWidth=2.5; for(let r=46;r<c;r+=46){ x.beginPath(); x.arc(c,c,r,0,7); x.stroke(); } // ring seams
-  for(let i=0;i<16;i++){ const a=i/16*Math.PI*2; x.beginPath(); x.moveTo(c,c); x.lineTo(c+Math.cos(a)*c*1.4,c+Math.sin(a)*c*1.4); x.stroke(); } // radial seams
-  for(let i=0;i<1600;i++){ x.globalAlpha=Math.random()*0.10; x.fillStyle=Math.random()<0.5?'#ffffff':'#9a6a44'; x.fillRect(Math.random()*s,Math.random()*s,2,2); } x.globalAlpha=1; // stone speckle
-  x.save(); x.translate(c,c); x.fillStyle='rgba(255,206,120,0.55)'; x.beginPath(); for(let i=0;i<10;i++){ const a=i/10*Math.PI*2-Math.PI/2, rr=(i%2?32:74); i?x.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):x.moveTo(Math.cos(a)*rr,Math.sin(a)*rr);} x.closePath(); x.fill(); x.restore(); // central star inlay
-  const t=new THREE.CanvasTexture(cv); t.colorSpace=THREE.SRGBColorSpace; return t; }
-function waterTex(){ const s=512,cv=document.createElement('canvas'); cv.width=cv.height=s; const x=cv.getContext('2d'),c=s/2;
-  x.fillStyle='#dff0f2'; x.fillRect(0,0,s,s); x.globalCompositeOperation='lighter';
-  for(let r=8;r<c*1.5;r+=16){ x.strokeStyle='rgba(255,255,255,'+(0.05+Math.random()*0.06)+')'; x.lineWidth=2+Math.random()*5; x.beginPath(); x.arc(c,c,r,0,7); x.stroke(); } // concentric ripples
-  for(let i=0;i<450;i++){ x.fillStyle='rgba(255,255,255,0.05)'; x.beginPath(); x.arc(Math.random()*s,Math.random()*s,Math.random()*26,0,7); x.fill(); } // soft sparkle blobs
-  x.globalCompositeOperation='source-over'; const t=new THREE.CanvasTexture(cv); t.colorSpace=THREE.SRGBColorSpace; t.center.set(0.5,0.5); return t; }
-const water=new THREE.Mesh(new THREE.CircleGeometry(WORLD_R,64), new THREE.MeshStandardMaterial({color:'#7fb6bf',roughness:.5,map:waterTex()}));
-water.rotation.x=-Math.PI/2; water.receiveShadow=true; scene.add(water);
-// P4: counter-rotating shimmer layer + soft foam ring where water meets the plaza
-const water2=new THREE.Mesh(new THREE.CircleGeometry(WORLD_R,64), new THREE.MeshBasicMaterial({map:waterTex(),transparent:true,opacity:0.20,depthWrite:false,blending:THREE.AdditiveBlending}));
-water2.rotation.x=-Math.PI/2; water2.position.y=0.015; scene.add(water2);
-const foam=new THREE.Mesh(new THREE.RingGeometry(8.92,9.32,64),new THREE.MeshBasicMaterial({color:'#eafcff',transparent:true,opacity:0.32,depthWrite:false,side:THREE.DoubleSide}));
-foam.rotation.x=-Math.PI/2; foam.position.y=0.035; scene.add(foam);
-const dock=new THREE.Mesh(new THREE.CircleGeometry(9,48), new THREE.MeshStandardMaterial({color:'#e7c9a6',roughness:1,map:dockTex()}));
-dock.rotation.x=-Math.PI/2; dock.position.y=0.02; dock.receiveShadow=true; scene.add(dock);
+const water=cine.water, dock=cine.dock; // procedural stone plaza + reflecting sea (cinema.js)
 // ---- Lighthouse: a real landmark (striped tower, stone base, gallery, glass lantern, starred roof) ----
 // Materials keep the gloom→bloom story: dim/desaturated now, recolored by relightLighthouse().
-const lhMat=new THREE.MeshStandardMaterial({color:'#c9c4d2',roughness:.9});      // body bands
-const lhStripeMat=new THREE.MeshStandardMaterial({color:'#8f849e',roughness:.9}); // accent bands (dim → coral)
+const lhMat=cine.grounded(cine.pbr(cine.plaster,{color:'#c9c4d2',rx:7,ry:1}),1.6);      // body bands
+const lhStripeMat=cine.pbr(cine.plaster,{color:'#8f849e',rx:7,ry:1}); // accent bands (dim → coral)
 const lhLightMat=new THREE.MeshStandardMaterial({color:'#fff6d8',emissive:'#000',emissiveIntensity:0});
 const lighthouse=new THREE.Group();
 { const BANDS=5,H=0.92,Y0=0.42; // tapered, alternating stripe bands
   for(let i=0;i<BANDS;i++){ const w=(BANDS-1-i)*0.09;
-    const seg=new THREE.Mesh(new THREE.CylinderGeometry(1.0+w,1.1+w,H,20),(i%2?lhStripeMat:lhMat));
-    seg.position.y=Y0+H/2+i*H; if(i===0){seg.castShadow=true;} lighthouse.add(seg); }
-  const base=new THREE.Mesh(new THREE.CylinderGeometry(1.8,2.05,0.45,22),new THREE.MeshToonMaterial({color:'#9d94ae',gradientMap:TOON_RAMP})); base.position.y=0.22; lighthouse.add(base); addOutline(base,'#3a2f52',0.02);
-  const door=new THREE.Mesh(new THREE.BoxGeometry(0.6,0.95,0.12),new THREE.MeshToonMaterial({color:'#4c3d66',gradientMap:TOON_RAMP})); door.position.set(0,0.9,1.42); lighthouse.add(door);
+    const seg=new THREE.Mesh(new THREE.CylinderGeometry(1.0+w,1.1+w,H,40),(i%2?lhStripeMat:lhMat));
+    seg.position.y=Y0+H/2+i*H; seg.castShadow=seg.receiveShadow=true; lighthouse.add(seg); }
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(1.8,2.05,0.45,40),cine.grounded(cine.pbr(cine.plaster,{color:'#8d84a6',rx:10,ry:.5}),.5)); base.position.y=0.22; base.castShadow=base.receiveShadow=true; lighthouse.add(base);
+  const door=new THREE.Mesh(new THREE.BoxGeometry(0.6,0.95,0.12),cine.pbr(cine.wood,{color:'#7a5a86'})); door.position.set(0,0.9,1.42); lighthouse.add(door);
   const win=y=>{ const w=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.42,0.1),lhLightMat); w.position.set(0,y,1.28-((y-1)*0.075)); lighthouse.add(w); }; win(2.2); win(3.6); // little windows that glow at relight
-  const deck=new THREE.Mesh(new THREE.CylinderGeometry(1.45,1.45,0.16,20),new THREE.MeshToonMaterial({color:'#7c7290',gradientMap:TOON_RAMP})); deck.position.y=Y0+BANDS*H+0.08; lighthouse.add(deck);
-  const rail=new THREE.Mesh(new THREE.TorusGeometry(1.32,0.05,8,24),new THREE.MeshToonMaterial({color:'#5f5578',gradientMap:TOON_RAMP})); rail.rotation.x=Math.PI/2; rail.position.y=deck.position.y+0.42; lighthouse.add(rail);
+  const deck=new THREE.Mesh(new THREE.CylinderGeometry(1.45,1.3,0.16,40),cine.pbr(cine.plaster,{color:'#7c7290',rx:8,ry:.3})); deck.position.y=Y0+BANDS*H+0.08; lighthouse.add(deck);
+  const rail=new THREE.Mesh(new THREE.TorusGeometry(1.32,0.05,8,40),new THREE.MeshStandardMaterial({color:'#8a7fa8',roughness:.35,metalness:.7})); rail.rotation.x=Math.PI/2; rail.position.y=deck.position.y+0.42; lighthouse.add(rail);
   var lhLight=new THREE.Mesh(new THREE.CylinderGeometry(0.82,0.82,0.85,16),lhLightMat); lhLight.position.y=deck.position.y+0.55; lighthouse.add(lhLight);
-  var lhRoof=new THREE.Mesh(new THREE.ConeGeometry(1.15,1.15,20),new THREE.MeshStandardMaterial({color:'#9a93a8',roughness:.9})); lhRoof.position.y=lhLight.position.y+1.0; lighthouse.add(lhRoof);
+  var lhRoof=new THREE.Mesh(new THREE.ConeGeometry(1.15,1.15,40),cine.pbr(cine.shingle,{color:'#9a93a8',rx:3,ry:.8})); lhRoof.position.y=lhLight.position.y+1.0; lighthouse.add(lhRoof);
   var lhStar=new THREE.Mesh(new THREE.OctahedronGeometry(0.24),new THREE.MeshStandardMaterial({color:'#cfc6dd',emissive:'#000',emissiveIntensity:0})); lhStar.position.y=lhRoof.position.y+0.85; lighthouse.add(lhStar);
-  for(let i=0;i<5;i++){ const a=i/5*Math.PI*2+0.4; const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(0.28+Math.random()*0.2),new THREE.MeshToonMaterial({color:'#8d84a2',gradientMap:TOON_RAMP}));
+  for(let i=0;i<5;i++){ const a=i/5*Math.PI*2+0.4; const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(0.28+Math.random()*0.2,1),cine.grounded(cine.pbr(cine.plaster,{color:'#857c9c',rx:.6,ry:.6}),.4)); rock.castShadow=true;
     rock.position.set(Math.cos(a)*2.15,0.16,Math.sin(a)*2.15); rock.rotation.set(Math.random(),Math.random(),0); lighthouse.add(rock); } }
-lighthouse.position.set(0,0,-6); scene.add(lighthouse);
+lighthouse.position.set(0,0,-6); scene.add(cine.batch(cine.mirrored(lighthouse))); cine.contact(0,-6,5.6); cine.lighthouseBeam(0,lhLight.position.y,-6);
 // Halo position tracks the (taller) lantern via lhLight world y — set after group placement below.
 
 // ---- Character-themed buildings: each idol has a place, each place has a purpose ----
-const winMat=new THREE.MeshStandardMaterial({color:'#ffe1a0',emissive:'#ffb84d',emissiveIntensity:.55,roughness:.6});
-function house(x,z,col,roofCol){ const g=new THREE.Group();
-  const b=new THREE.Mesh(new THREE.BoxGeometry(2,1.8,2),new THREE.MeshStandardMaterial({color:col,roughness:.95})); b.position.y=.9; b.castShadow=true;
-  const r=new THREE.Mesh(new THREE.ConeGeometry(1.7,1.15,4),new THREE.MeshStandardMaterial({color:roofCol||'#fff',roughness:.8})); r.position.y=2.42; r.rotation.y=Math.PI/4;
-  const d=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.85,0.08),new THREE.MeshToonMaterial({color:'#6a5480',gradientMap:TOON_RAMP})); d.position.set(0,0.45,1.02);
-  const w1=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.42,0.08),winMat); w1.position.set(-0.55,1.15,1.02);
-  const w2=w1.clone(); w2.position.x=0.55;
-  const ch=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.7,0.3),new THREE.MeshToonMaterial({color:'#b9aecb',gradientMap:TOON_RAMP})); ch.position.set(0.6,2.55,-0.4);
-  g.add(b,r,d,w1,w2,ch); g.position.set(x,0,z); g.lookAt(0,0,0); g.position.y=0; scene.add(g); return g; }
+const winMat=new THREE.MeshStandardMaterial({color:'#ffe1a0',emissive:'#ffa63d',emissiveIntensity:1.9,roughness:.35});
+const trimMat=cine.pbr(cine.wood,{color:'#fff3e2'}), footMat=cine.grounded(cine.pbr(cine.plaster,{color:'#8a7f9e',rx:1.4,ry:.25}),.4), doorMat=cine.pbr(cine.wood,{color:'#8f6a9c'});
+function house(x,z,col,roofCol){ const g=new THREE.Group(), add=(geo,mat,px,py,pz)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(px,py,pz); m.castShadow=m.receiveShadow=true; g.add(m); return m; };
+  add(new THREE.BoxGeometry(2,1.8,2),cine.grounded(cine.pbr(cine.plaster,{color:col})),0,.9,0);
+  add(new THREE.BoxGeometry(2.16,0.24,2.16),footMat,0,.12,0); add(new THREE.BoxGeometry(0.8,0.1,0.5),footMat,0,.05,1.28); // stone footing + doorstep
+  add(new THREE.ConeGeometry(1.7,1.15,4),cine.pbr(cine.shingle,{color:roofCol||'#fff',rx:2.6,ry:.9}),0,2.42,0).rotation.y=Math.PI/4;
+  add(new THREE.BoxGeometry(2.28,0.1,2.28),trimMat,0,1.84,0); // eaves
+  add(new THREE.BoxGeometry(0.66,0.98,0.06),trimMat,0,.5,1.01); add(new THREE.BoxGeometry(0.5,0.85,0.08),doorMat,0,.47,1.03);
+  [-0.68,0.68].forEach(wx=>{ add(new THREE.BoxGeometry(0.52,0.52,0.06),trimMat,wx,1.0,1.01); add(new THREE.BoxGeometry(0.40,0.40,0.08),winMat,wx,1.0,1.03).castShadow=false; add(new THREE.BoxGeometry(0.40,0.035,0.1),trimMat,wx,1.0,1.04); add(new THREE.BoxGeometry(0.035,0.40,0.1),trimMat,wx,1.0,1.04); });
+  add(new THREE.BoxGeometry(0.3,0.7,0.3),cine.pbr(cine.plaster,{color:'#b9aecb',rx:.4,ry:.5}),0.6,2.55,-0.4);
+  g.position.set(x,0,z); g.lookAt(0,0,0); g.position.y=0; scene.add(g); cine.contact(x,z,3.9,3.9,g.rotation.y); return g; }
 function buildingSign(g,emoji,label,accent){ const cv=document.createElement('canvas'); cv.width=256; cv.height=110; const x=cv.getContext('2d');
   x.fillStyle='#2B2233'; x.fillRect(0,8,256,94); x.fillRect(8,0,240,110);
   x.textAlign='center'; x.font='64px system-ui,sans-serif'; x.textBaseline='middle'; x.fillText(emoji,128,42); // icon-first: pre-readers read the picture
@@ -287,12 +269,12 @@ function libraryDress(g){ const m=new THREE.MeshToonMaterial({color:'#f3e6ff',gr
   const spine=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.5,1.9),new THREE.MeshToonMaterial({color:'#7B4FC4',gradientMap:TOON_RAMP})); spine.position.set(0,2.95,0); g.add(spine);
   [-1,1].forEach(sx=>{ const page=new THREE.Mesh(new THREE.BoxGeometry(1.05,0.12,1.85),m); page.position.set(sx*0.55,2.82,0); page.rotation.z=sx*0.34; g.add(page); });
   const lamp=new THREE.Mesh(new THREE.SphereGeometry(0.16,10,10),new THREE.MeshStandardMaterial({color:'#ffe9b0',emissive:'#ffcf70',emissiveIntensity:.9,roughness:.5})); lamp.position.set(-0.95,1.5,1.0); g.add(lamp); addGlow(lamp,{color:'#ffd98a',size:1.1,opacity:0.5}); }
-function academyDress(g){ const tm=new THREE.MeshToonMaterial({color:'#cfeaf0',gradientMap:TOON_RAMP}); // bell tower + speaker horns
+function academyDress(g){ const tm=cine.pbr(cine.plaster,{color:'#cfeaf0',rx:.5,ry:.8}); // bell tower + speaker horns
   const tower=new THREE.Mesh(new THREE.BoxGeometry(0.8,1.5,0.8),tm); tower.position.set(-0.75,2.8,0); g.add(tower);
-  const cap=new THREE.Mesh(new THREE.ConeGeometry(0.65,0.7,4),new THREE.MeshToonMaterial({color:'#4f8fae',gradientMap:TOON_RAMP})); cap.position.set(-0.75,3.85,0); cap.rotation.y=Math.PI/4; g.add(cap);
+  const cap=new THREE.Mesh(new THREE.ConeGeometry(0.65,0.7,4),cine.pbr(cine.shingle,{color:'#4f8fae',rx:1.2,ry:.6})); cap.position.set(-0.75,3.85,0); cap.rotation.y=Math.PI/4; g.add(cap);
   const bell=new THREE.Mesh(new THREE.SphereGeometry(0.2,10,8),new THREE.MeshStandardMaterial({color:'#FFD24D',emissive:'#FFC83D',emissiveIntensity:.5})); bell.position.set(-0.75,2.9,0.42); g.add(bell);
   [-1,1].forEach(sx=>{ const horn=new THREE.Mesh(new THREE.ConeGeometry(0.26,0.5,10,1,true),tm); horn.position.set(sx*0.72,2.35,0.5); horn.rotation.x=Math.PI/2.1; g.add(horn); }); }
-function hallDress(g){ const nm=new THREE.MeshStandardMaterial({color:'#ff8fcf',emissive:'#ff4fa6',emissiveIntensity:.8,roughness:.5}); // marquee arch + neon note
+function hallDress(g){ const nm=new THREE.MeshStandardMaterial({color:'#ff8fcf',emissive:'#ff4fa6',emissiveIntensity:2.0,roughness:.5}); // marquee arch + neon note
   const arch=new THREE.Mesh(new THREE.TorusGeometry(0.95,0.1,8,20,Math.PI),nm); arch.position.set(0,2.5,0.6); g.add(arch); addGlow(arch,{color:'#ff8fcf',size:2.4,opacity:0.45});
   const note=new THREE.Mesh(new THREE.SphereGeometry(0.2,10,10),nm); note.position.set(0,3.35,0.2); g.add(note);
   const stem=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.5,0.06),nm); stem.position.set(0.16,3.6,0.2); g.add(stem);
@@ -306,18 +288,20 @@ const acadHouse=themedBuilding('academy','SOUNDS','🎓', 5.6,-3.9,'#cfeaf0','#4
 const hallHouse=themedBuilding('hall','MUSIC','🎵',-7.0, 1.0,'#f8d3e6','#d1567f','#FF8FCF',()=>danceParty());        // Zoey — dance party
 const shopHouse=themedBuilding('shop','SHOP','⭐', 7.0, 1.0,'#cdb8f0','#7e5be0','#FFE08A',()=>openShop());           // Twinkle — the Star Shop
 libraryDress(libHouse); academyDress(acadHouse); hallDress(hallHouse); shopDress(shopHouse);
+
 { const roofStar=new THREE.Mesh(new THREE.OctahedronGeometry(0.3),new THREE.MeshStandardMaterial({color:'#FFD24D',emissive:'#FFC83D',emissiveIntensity:.9})); roofStar.position.set(0,3.25,0); shopHouse.add(roofStar); addGlow(roofStar,{color:'#FFD24D',size:1.6,opacity:0.7}); }
+buildings.forEach(b=>cine.batch(cine.mirrored(b.g)));
 
 // ---- Plaza dressing: lamp posts, festival bunting, benches, planters, crates, trees ----
 const tapProps=[]; // World Life: props that pop + sparkle when a child taps them {g,col,pop}
 const HITMAT=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}); // invisible tap-target expander
 function padHit(obj,r=0.95,y=0){ const h=new THREE.Mesh(new THREE.SphereGeometry(r,6,6),HITMAT); h.position.y=y; obj.add(h); }
 const lampMat=new THREE.MeshStandardMaterial({color:'#ffe9b0',emissive:'#ffcf70',emissiveIntensity:.9,roughness:.5});
-const poleMat=new THREE.MeshToonMaterial({color:'#3f3560',gradientMap:TOON_RAMP});
+const poleMat=new THREE.MeshStandardMaterial({color:'#4a3f6e',roughness:.42,metalness:.55});
 const LAMP_POS=[[6.4,-5.2],[-6.4,-5.2],[-6.4,5.6],[6.4,5.6]];
 LAMP_POS.forEach(([x,z])=>{ const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.1,2.6,8),poleMat); pole.position.set(x,1.3,z);
   const cap=new THREE.Mesh(new THREE.SphereGeometry(0.2,10,10),lampMat); cap.position.set(x,2.7,z);
-  addGlow(cap,{color:'#ffd98a',size:1.5,opacity:0.55}); padHit(cap,0.9); scene.add(pole,cap); tapProps.push({g:cap,col:'#ffd98a',pop:0,snd:'glass'}); });
+  addGlow(cap,{color:'#ffd98a',size:1.5,opacity:0.55}); padHit(cap,0.9); pole.castShadow=true; cine.mirrored(pole); cine.mirrored(cap); cine.lampLight(x,2.7,z); cine.contact(x,z,.7); scene.add(pole,cap); tapProps.push({g:cap,col:'#ffd98a',pop:0,snd:'glass'}); });
 // Bunting: one merged triangle-pennant geometry (single draw call), sagging between the lamps.
 { const cols=[[1,0.78,0.24],[1,0.56,0.81],[0.56,0.82,1],[0.49,0.94,0.75],[0.71,0.61,0.94]]; const pos=[],col=[];
   for(let s=0;s<LAMP_POS.length;s++){ const [ax,az]=LAMP_POS[s], [bx,bz]=LAMP_POS[(s+1)%LAMP_POS.length];
@@ -327,61 +311,38 @@ LAMP_POS.forEach(([x,z])=>{ const pole=new THREE.Mesh(new THREE.CylinderGeometry
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
   scene.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}))); }
 // Benches (facing the lighthouse) + planters + crates
-const woodMat=new THREE.MeshToonMaterial({color:'#a8795a',gradientMap:TOON_RAMP});
+const woodMat=cine.pbr(cine.wood,{color:'#c08a5e'});
 [[-3.4,0.9],[3.4,0.9]].forEach(([x,z])=>{ const g=new THREE.Group();
   const seat=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.12,0.5),woodMat); seat.position.y=0.42;
   const back=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.4,0.09),woodMat); back.position.set(0,0.72,-0.22);
   const legs=new THREE.Mesh(new THREE.BoxGeometry(1.3,0.4,0.4),poleMat); legs.position.y=0.2;
-  g.add(seat,back,legs); g.position.set(x,0,z); g.lookAt(0,0,-6); scene.add(g); tapProps.push({g,col:'#e8b98a',pop:0,snd:'wood'}); });
-[[0,7.6],[-4.8,5.6],[4.8,5.6]].forEach(([x,z],pi)=>{ const g=new THREE.Group();
-  const pot=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.34,0.4,10),new THREE.MeshToonMaterial({color:'#c98d68',gradientMap:TOON_RAMP})); pot.position.y=0.2;
+  [seat,back,legs].forEach(m=>m.castShadow=m.receiveShadow=true); g.add(seat,back,legs); g.position.set(x,0,z); g.lookAt(0,0,-6); cine.batch(cine.mirrored(g)); cine.contact(x,z,2.1,1.0,g.rotation.y); scene.add(g); tapProps.push({g,col:'#e8b98a',pop:0,snd:'wood'}); });
+[[-2.7,7.2],[-4.8,5.6],[4.8,5.6]].forEach(([x,z],pi)=>{ const g=new THREE.Group();
+  const pot=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.34,0.4,24),cine.pbr(cine.plaster,{color:'#c98d68',rx:2,ry:.3})); pot.position.y=0.2; pot.castShadow=true; cine.contact(x,z,1.4);
+  g.add(cine.crown([[0,.5,0,.40]],'#6fbf6a',70,.34));
   const PCOL=['#ff8fcf','#ffd24d','#8fd0ff','#7ef0c0','#b69cff'];
-  g.add(pot); for(let i=0;i<3;i++){ const f=new THREE.Mesh(new THREE.SphereGeometry(0.14,8,8),new THREE.MeshToonMaterial({color:PCOL[(pi+i)%5],gradientMap:TOON_RAMP})); f.position.set((i-1)*0.2,0.52,(i%2)*0.12-0.06); g.add(f); }
+  g.add(pot); for(let i=0;i<3;i++){ const f=cine.flower(PCOL[(pi+i)%5],.17); f.position.set((i-1)*0.24,0.88+(i%2)*.08,(i%2)*0.2-0.02); g.add(f); }
   g.position.set(x,0,z); padHit(g,1.0,0.5); scene.add(g); tapProps.push({g,col:'#ff8fcf',pop:0,snd:'leaf'}); });
-[[7.9,-3.6,0.3],[7.4,-4.3,-0.2]].forEach(([x,z,ry])=>{ const c=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.7,0.7),woodMat); c.position.set(x,0.35,z); c.rotation.y=ry; c.castShadow=true; scene.add(c); tapProps.push({g:c,col:'#e8b98a',pop:0,snd:'wood'}); });
-// Stylized toon trees (green, mint, and one pink blossom) with a gentle sway
+[[7.9,-3.6,0.3],[7.4,-4.3,-0.2]].forEach(([x,z,ry])=>{ const c=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.7,0.7),woodMat); c.position.set(x,0.35,z); c.rotation.y=ry; c.castShadow=true; cine.contact(x,z,1.35,1.35,ry); scene.add(c); tapProps.push({g:c,col:'#e8b98a',pop:0,snd:'wood'}); });
+// Leafy trees with a gentle sway. None stand on the camera's side of the plaza: they would hide the hero.
 const trees=[];
-[[-8.2,-4.9,'#5fae6e'],[8.3,-4.9,'#5fae6e'],[-8.6,5.0,'#7ec6a0'],[8.6,5.0,'#7ec6a0'],[-4.4,7.4,'#e995c4'],[4.4,7.4,'#5fae6e']].forEach(([x,z,c],i)=>{
-  const g=new THREE.Group(); const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.2,1.1,8),new THREE.MeshToonMaterial({color:'#8a5f43',gradientMap:TOON_RAMP})); trunk.position.y=0.55;
-  const f1=new THREE.Mesh(new THREE.SphereGeometry(0.85,12,12),new THREE.MeshToonMaterial({color:c,gradientMap:TOON_RAMP})); f1.position.y=1.55; f1.castShadow=true; f1.scale.y=0.9;
-  const f2=new THREE.Mesh(new THREE.SphereGeometry(0.55,10,10),new THREE.MeshToonMaterial({color:c,gradientMap:TOON_RAMP})); f2.position.y=2.25; f2.scale.y=0.85;
-  addOutline(f1,'#2a4a34',0.02); g.add(trunk,f1,f2); g.position.set(x,0,z); scene.add(g); trees.push({g,ph:i*1.3}); tapProps.push({g,col:c,pop:0,snd:'leaf'}); });
+[[-8.2,-4.9,'#5fae6e'],[8.3,-4.9,'#5fae6e'],[-8.6,5.0,'#7ec6a0'],[8.6,5.0,'#7ec6a0'],[-3.5,-7.7,'#f29ccc'],[3.5,-7.7,'#f29ccc']].forEach(([x,z,c],i)=>{
+  const g=new THREE.Group(); const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.22,1.3,10),cine.grounded(cine.pbr(cine.wood,{color:'#8a5f43'}),.5)); trunk.position.y=0.65; trunk.castShadow=true;
+  const coreMat=new THREE.MeshStandardMaterial({color:new THREE.Color(c).multiplyScalar(.6),roughness:1}); // dark heart: hides the gaps between leaves, casts the shade, takes the taps
+  const f1=new THREE.Mesh(new THREE.SphereGeometry(0.76,14,12),coreMat); f1.position.y=1.7; f1.scale.y=0.9; const f2=new THREE.Mesh(new THREE.SphereGeometry(0.52,12,10),coreMat); f2.position.y=2.42; f1.castShadow=f2.castShadow=true;
+  g.add(trunk,f1,f2,cine.crown([[0,1.7,0,.95],[0,2.42,0,.64]],c,300)); g.position.set(x,0,z); cine.mirrored(g); cine.contact(x,z,2.6); scene.add(g); if(c==='#f29ccc') cine.petals(x,2.2,z,'#ffb3d9');
+  trees.push({g,ph:i*1.3}); tapProps.push({g,col:c,pop:0,snd:'leaf'}); });
 // sparkles
 const sparkles=[];
 function makeSparkle(x,z){ const m=new THREE.Mesh(new THREE.OctahedronGeometry(.32),new THREE.MeshStandardMaterial({color:'#FFD24D',emissive:'#FFC83D',emissiveIntensity:.7})); m.position.set(x,1.2,z); addGlow(m,{color:'#FFD24D',size:0.85,opacity:0.6}); scene.add(m); sparkles.push({m,magnet:false,pop:0,seed:Math.random()*6}); }
 [[-3,1],[3,.5],[-1.5,-2],[2,-3.5],[-4,-4]].forEach(p=>makeSparkle(p[0],p[1]));
 
 // ---------------- Environment polish: sky, clouds, ambient sparkles, glow, flowers ----------------
-// Enhanced 2D backdrop (temporary): a painted neon-dusk K-pop city panorama mapped on the sky dome.
-const skyGeo=new THREE.SphereGeometry(90,32,20);
-function paintBackdrop(){ const W=2048,H=1024,cv=document.createElement('canvas'); cv.width=W; cv.height=H; const x=cv.getContext('2d'); const horizon=H*0.52;
-  let g=x.createLinearGradient(0,0,0,horizon); g.addColorStop(0,'#1b1147'); g.addColorStop(0.35,'#46247f'); g.addColorStop(0.62,'#8a3a8f'); g.addColorStop(0.85,'#e85a8a'); g.addColorStop(1,'#ffcf8a'); x.fillStyle=g; x.fillRect(0,0,W,horizon);
-  x.fillStyle='#140e2a'; x.fillRect(0,horizon,W,H-horizon);
-  const mx=W*0.74,my=H*0.2; let mg=x.createRadialGradient(mx,my,0,mx,my,180); mg.addColorStop(0,'rgba(255,245,225,1)'); mg.addColorStop(0.5,'rgba(255,225,200,0.45)'); mg.addColorStop(1,'rgba(255,210,180,0)'); x.fillStyle=mg; x.beginPath(); x.arc(mx,my,180,0,7); x.fill();
-  x.fillStyle='#fff6e8'; x.beginPath(); x.arc(mx,my,60,0,7); x.fill();
-  x.globalCompositeOperation='lighter';
-  ['#4fd8ff','#ff4fa6','#b06aff','#7ef0c0'].forEach((c,i)=>{ x.globalAlpha=0.14; x.fillStyle=c; const y0=H*(0.08+i*0.08); x.beginPath(); x.moveTo(0,y0); for(let xx=0;xx<=W;xx+=48) x.lineTo(xx,y0+Math.sin(xx*0.005+i*1.7)*55); for(let xx=W;xx>=0;xx-=48) x.lineTo(xx,y0+150+Math.sin(xx*0.005+i*1.7)*55); x.closePath(); x.fill(); });
-  for(let i=0;i<40;i++){ const ox=Math.random()*W, oy=Math.random()*horizon*0.95, or=2+Math.random()*5, oc=['#4fd8ff','#ff8fcf','#ffe08a'][(Math.random()*3)|0]; let og=x.createRadialGradient(ox,oy,0,ox,oy,or*3); og.addColorStop(0,oc); og.addColorStop(1,'rgba(0,0,0,0)'); x.globalAlpha=0.5; x.fillStyle=og; x.beginPath(); x.arc(ox,oy,or*3,0,7); x.fill(); }
-  x.globalCompositeOperation='source-over'; x.globalAlpha=1;
-  x.fillStyle='#fff'; for(let i=0;i<320;i++){ x.globalAlpha=0.35+Math.random()*0.6; x.beginPath(); x.arc(Math.random()*W,Math.random()*horizon*0.8,Math.random()*1.6+0.3,0,7); x.fill(); } x.globalAlpha=1;
-  let hg=x.createRadialGradient(W*0.5,horizon,10,W*0.5,horizon,W*0.6); hg.addColorStop(0,'rgba(255,200,150,0.5)'); hg.addColorStop(1,'rgba(255,200,150,0)'); x.fillStyle=hg; x.fillRect(0,horizon-H*0.25,W,H*0.5);
-  let bx=0; while(bx<W){ const bw=50+Math.random()*120, bh=H*(0.04+Math.random()*0.12), by=horizon-bh; x.fillStyle='#3a2a66'; x.globalAlpha=0.7; x.fillRect(bx,by,bw,bh+H*0.06); bx+=bw+10; } x.globalAlpha=1;
-  x.globalCompositeOperation='lighter'; for(let i=0;i<5;i++){ const lx=W*(0.15+i*0.18); x.globalAlpha=0.07; x.fillStyle=['#4fd8ff','#ff4fa6','#ffe08a'][i%3]; x.beginPath(); x.moveTo(lx,horizon); x.lineTo(lx-40,horizon-H*0.42); x.lineTo(lx+40,horizon-H*0.42); x.closePath(); x.fill(); } x.globalCompositeOperation='source-over'; x.globalAlpha=1;
-  const wc=['#4fd8ff','#ff4fa6','#ffd24d','#7ef0c0']; bx=0; while(bx<W){ const bw=40+Math.random()*90, bh=H*(0.07+Math.random()*0.18), by=horizon-bh;
-    x.fillStyle='#1f1338'; x.fillRect(bx,by,bw,bh+H*0.06);
-    if(Math.random()<0.3){ x.fillStyle='#1f1338'; x.fillRect(bx+bw/2-1,by-14,2,14); x.fillStyle='#ff4fa6'; x.fillRect(bx+bw/2-2,by-16,4,4); }
-    for(let wy=by+8; wy<horizon-4; wy+=11) for(let wx=bx+5; wx<bx+bw-5; wx+=11) if(Math.random()<0.5){ x.fillStyle=wc[(Math.random()*4)|0]; x.globalAlpha=0.9; x.fillRect(wx,wy,3,5); }
-    x.globalAlpha=1; bx+=bw+5; }
-  const t=new THREE.CanvasTexture(cv); t.colorSpace=THREE.SRGBColorSpace; return t; }
-const skyMat=new THREE.MeshBasicMaterial({map:paintBackdrop(),side:THREE.BackSide,fog:false,depthWrite:false}); skyMat.color.set('#9d97b6'); // dim until harmony returns
-const bgURL=QS.get('bg'); if(bgURL){ try{ new THREE.TextureLoader().load(bgURL,tx=>{ tx.colorSpace=THREE.SRGBColorSpace; skyMat.map=tx; skyMat.needsUpdate=true; }); }catch(e){} } // swap in a custom 2D image
-const skyMesh=new THREE.Mesh(skyGeo,skyMat); scene.add(skyMesh); scene.background=null;
-const clouds=[]; for(let i=0;i<5;i++){ const c=new THREE.Mesh(new THREE.SphereGeometry(2.2+Math.random()*1.5,10,8),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0.5,fog:false})); c.scale.y=0.45; c.position.set(-30+Math.random()*60,16+Math.random()*8,-18-Math.random()*30); clouds.push(c); scene.add(c); }
+const bgURL=QS.get('bg'); if(bgURL) new THREE.TextureLoader().load(bgURL,tx=>{ tx.colorSpace=THREE.SRGBColorSpace; cine.setBackdrop(tx); }); // swap in a custom 2D image (sky itself lives in cinema.js)
 let ambient=null; { const N=90,p=new Float32Array(N*3); for(let i=0;i<N;i++){ const a=Math.random()*Math.PI*2,r=2+Math.random()*18; p[i*3]=Math.cos(a)*r; p[i*3+1]=0.5+Math.random()*10; p[i*3+2]=Math.sin(a)*r; } const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(p,3)); ambient=new THREE.Points(g,new THREE.PointsMaterial({color:'#FFE9A8',size:0.3,map:GLOW_TEX,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); scene.add(ambient); } // soft round motes, not squares
 function radialTex(){ const cv=document.createElement('canvas'); cv.width=cv.height=64; const x=cv.getContext('2d'); const g=x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,'rgba(255,240,180,1)'); g.addColorStop(1,'rgba(255,240,180,0)'); x.fillStyle=g; x.fillRect(0,0,64,64); return new THREE.CanvasTexture(cv); }
 const lhHalo=new THREE.Sprite(new THREE.SpriteMaterial({map:radialTex(),color:'#FFE9A8',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false})); lhHalo.scale.set(5,5,1); lhHalo.position.set(0,lhLight.position.y,-6); scene.add(lhHalo);
-const flowers=[], FCOL=['#ff8fcf','#ffd24d','#8fd0ff','#7ef0c0','#b69cff']; for(let i=0;i<12;i++){ const a=(i/12)*Math.PI*2,r=5+Math.random()*3; const f=new THREE.Mesh(new THREE.SphereGeometry(0.22,8,8),new THREE.MeshToonMaterial({color:FCOL[i%5],gradientMap:TOON_RAMP})); f.position.set(Math.cos(a)*r,0.2,Math.sin(a)*r); f.scale.setScalar(0); flowers.push(f); scene.add(f); }
-water.material.emissive=new THREE.Color('#2faab0'); water.material.emissiveIntensity=0;
+const flowers=[], FCOL=['#ff8fcf','#ffd24d','#8fd0ff','#7ef0c0','#b69cff']; for(let i=0;i<12;i++){ const a=(i/12)*Math.PI*2,r=5+Math.random()*3; const f=cine.flower(FCOL[i%5],.24); f.position.set(Math.cos(a)*r,0.07,Math.sin(a)*r); f.scale.setScalar(0); flowers.push(f); scene.add(f); }
 // ---------------- Ambient life: butterflies, birds, footstep flowers, water ripples ----------------
 // All procedural (no new art) — gentle motion + a world that reacts to the child as they move.
 const BLIFE=['#ff8fcf','#8fd0ff','#ffd24d','#b69cff','#7ef0c0'];
@@ -406,9 +367,9 @@ function spawnRipple(x,z){ const m=new THREE.Mesh(RIPPLE_GEO,new THREE.MeshBasic
 const CRYSTAL_COLS=['#ff4fa6','#b06aff','#4fd8ff','#ffd24d','#7ef0c0']; // HUNTRIX color families
 const crystals=[];
 function makeCrystal(x,z,col,h){ const g=new THREE.Group();
-  const c=new THREE.Mesh(new THREE.ConeGeometry(0.35,h,6),new THREE.MeshToonMaterial({color:col,gradientMap:TOON_RAMP,emissive:new THREE.Color(col),emissiveIntensity:0.5})); c.position.y=h/2; c.castShadow=true;
-  const tip=new THREE.Mesh(new THREE.OctahedronGeometry(0.24),new THREE.MeshToonMaterial({color:col,gradientMap:TOON_RAMP,emissive:new THREE.Color(col),emissiveIntensity:0.6})); tip.position.y=h+0.1;
-  g.add(c,tip); addGlow(g,{color:col,size:1.6,opacity:0.5,pos:[0,h*0.7,0]}); g.position.set(x,0,z); g.rotation.y=Math.random()*6; padHit(g,1.0,0.8); scene.add(g); crystals.push({g,seed:Math.random()*6}); tapProps.push({g,col,pop:0,snd:'crystal'}); }
+  const c=new THREE.Mesh(new THREE.ConeGeometry(0.35,h,6),cine.glowThrough(new THREE.MeshStandardMaterial({color:col,roughness:.12,metalness:.1,flatShading:true,emissive:new THREE.Color(col),emissiveIntensity:0.5}),col,1.6)); c.position.y=h/2; c.castShadow=true;
+  const tip=new THREE.Mesh(new THREE.OctahedronGeometry(0.24),new THREE.MeshStandardMaterial({color:col,roughness:.12,flatShading:true,emissive:new THREE.Color(col),emissiveIntensity:0.6})); tip.position.y=h+0.1;
+  g.add(c,tip); addGlow(g,{color:col,size:1.6,opacity:0.5,pos:[0,h*0.7,0]}); g.position.set(x,0,z); g.rotation.y=Math.random()*6; cine.mirrored(g); padHit(g,1.0,0.8); if(Math.hypot(x,z)<9) cine.contact(x,z,1.3); scene.add(g); crystals.push({g,seed:Math.random()*6}); tapProps.push({g,col,pop:0,snd:'crystal'}); }
 [[-9,-5],[9,-5],[-11,1],[11,2],[-6,6],[6,7]].forEach((p,i)=>makeCrystal(p[0],p[1],CRYSTAL_COLS[i%CRYSTAL_COLS.length],1.1+Math.random()*0.9));
 const glyphs=[];
 function makeGlyph(x,z,col,r){ const g=new THREE.Group();
@@ -460,6 +421,8 @@ function toonify(model,buckets){ const B=buckets||{}, outlineTargets=[];
   model.traverse(o=>{ if(o.isMesh && o.material){ const arr=Array.isArray(o.material)?o.material:[o.material];
     const out=arr.map(m=>{ const baked = !m.map && !!m.emissiveMap; // models that bake color into the emissive (unlit) channel
       const tm=new THREE.MeshToonMaterial({ color:(baked?new THREE.Color('#000'):(m.color?m.color.clone():new THREE.Color('#ffffff'))), map:m.map||null, emissive:(baked?new THREE.Color('#fff'):new THREE.Color('#000')), emissiveMap:m.emissiveMap||null, emissiveIntensity:(baked?1:0), gradientMap:TOON_RAMP, transparent:!!m.transparent, alphaTest:m.alphaTest||0, side:(m.side!==undefined?m.side:THREE.FrontSide) });
+      tm.userData.baked=baked; // colour lives in the emissive channel: never dim it
+      if(!baked) cine.glowThrough(tm,'#ffc9a8',.32,.3); // light wraps softly around skin, hair and cloth
       if(B.all) B.all.push(tm);
       const nm=((m.name||'')+' '+(o.name||'')).toLowerCase(); // sort into tintable zones by material/mesh name
       if(B.hair && /hair|braid|bang|fringe|ponytail|bun/.test(nm)) B.hair.push(tm);
@@ -473,7 +436,7 @@ function mountCharacter(group,root,animations,{tag='',buckets=null,rot=HERO_ROT}
   const box=new THREE.Box3().setFromObject(root),size=new THREE.Vector3(); box.getSize(size);
   const s=1.8/(size.y||1); root.scale.setScalar(s); root.rotation.y=rot;
   const box2=new THREE.Box3().setFromObject(root); root.position.set(0,-box2.min.y,0); // center + feet to ground
-  toonify(root,buckets); group.add(root);
+  toonify(root,buckets); group.add(root); cine.mirrored(root); if(!group.userData.shade){ group.userData.shade=1; cine.contactFor(group,1.15); }
   let mixer=null, actions={};
   if(animations && animations.length){ mixer=new THREE.AnimationMixer(root);
     const clips = tag ? animations.filter(c=>(c.name||'').toLowerCase().includes(tag)).concat(animations.filter(c=>!(c.name||'').toLowerCase().includes(tag))) : animations;
@@ -558,21 +521,21 @@ function npcGreet(n){ const np=performance.now(); if(np<npcGreetT) return; npcGr
 
 // Gloomling + Twinkle
 const gloomling=new THREE.Group();
-{ const b=new THREE.Mesh(new THREE.SphereGeometry(.7,18,18),new THREE.MeshToonMaterial({color:'#8b8598',gradientMap:TOON_RAMP})); b.position.y=.8; b.castShadow=true;
+{ const b=new THREE.Mesh(new THREE.SphereGeometry(.7,40,28),cine.glowThrough(new THREE.MeshStandardMaterial({color:'#8b8598',roughness:.9}),'#cfc4ff',1.3)); b.position.y=.8; b.castShadow=true;
   const e=x=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.1,10,10),new THREE.MeshBasicMaterial({color:'#2a2536'}));m.position.set(x,.95,.62);return m;};
-  gloomling.add(b,e(-.22),e(.22)); addOutline(b,'#2a2536',0.02); }
-gloomling.position.set(.6,0,-3.4); scene.add(gloomling);
+  gloomling.add(b,e(-.22),e(.22)); }
+gloomling.position.set(.6,0,-3.4); scene.add(cine.mirrored(gloomling)); cine.contactFor(gloomling,1.9);
 const twinkle=new THREE.Group(); let twTailStar=null, twCape=null;
-{ const body=new THREE.Mesh(new THREE.SphereGeometry(.55,18,18),new THREE.MeshToonMaterial({color:'#fff0cf',gradientMap:TOON_RAMP,emissive:'#FFE0A8',emissiveIntensity:.15})); body.position.y=.55; body.castShadow=true;
-  const head=new THREE.Mesh(new THREE.SphereGeometry(.42,18,18),new THREE.MeshToonMaterial({color:'#fff0cf',gradientMap:TOON_RAMP})); head.position.y=1.1;
+{ const body=new THREE.Mesh(new THREE.SphereGeometry(.55,36,24),cine.glowThrough(new THREE.MeshStandardMaterial({color:'#fff0cf',roughness:.85,emissive:'#FFE0A8',emissiveIntensity:.10}),'#ffc890',1.1)); body.position.y=.55; body.castShadow=true;
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.42,36,24),cine.glowThrough(new THREE.MeshStandardMaterial({color:'#fff0cf',roughness:.85,emissive:'#FFE0A8',emissiveIntensity:.10}),'#ffc890',1.1)); head.position.y=1.1;
   const ear=x=>{const m=new THREE.Mesh(new THREE.ConeGeometry(.16,.4,10),new THREE.MeshToonMaterial({color:'#9a6ae0',gradientMap:TOON_RAMP}));m.position.set(x,1.5,0);return m;};
-  const tail=new THREE.Mesh(new THREE.SphereGeometry(.38,16,16),new THREE.MeshToonMaterial({color:'#fff0cf',gradientMap:TOON_RAMP})); tail.position.set(-.5,.6,-.3);
+  const tail=new THREE.Mesh(new THREE.SphereGeometry(.38,16,16),cine.glowThrough(new THREE.MeshStandardMaterial({color:'#fff0cf',roughness:.85,emissive:'#FFE0A8',emissiveIntensity:.10}),'#ffc890',1.1)); tail.position.set(-.5,.6,-.3);
   twTailStar=new THREE.Mesh(new THREE.OctahedronGeometry(.18),new THREE.MeshStandardMaterial({color:'#FFD24D',emissive:'#FFC83D',emissiveIntensity:.8})); twTailStar.position.set(-.78,.75,-.45);
   const eye=x=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.07,10,10),new THREE.MeshBasicMaterial({color:'#241B3A'}));m.position.set(x,1.15,.36);return m;};
-  twinkle.add(body,head,ear(-.18),ear(.18),tail,twTailStar,eye(-.14),eye(.14)); addOutline(body,'#5a3aa0',0.018); addOutline(head,'#5a3aa0',0.018); addGlow(twTailStar,{color:'#FFD24D',size:0.72,opacity:0.8}); }
+  twinkle.add(body,head,ear(-.18),ear(.18),tail,twTailStar,eye(-.14),eye(.14)); addGlow(twTailStar,{color:'#FFD24D',size:0.72,opacity:0.8}); }
 const TW_SCALE=0.6; // keep the Star Pal small so it never blocks the characters
 twinkle.scale.setScalar(TW_SCALE);
-twinkle.position.copy(gloomling.position); twinkle.visible=false; scene.add(twinkle);
+twinkle.position.copy(gloomling.position); twinkle.visible=false; scene.add(cine.mirrored(twinkle)); cine.contactFor(twinkle,1.1);
 let twinkleFollows=false;
 
 const marker=new THREE.Mesh(new THREE.TorusGeometry(.7,.12,8,24),new THREE.MeshStandardMaterial({color:'#FFD24D',emissive:'#FFC83D',emissiveIntensity:.7}));
@@ -606,7 +569,7 @@ function doorPoint(g){ const p=g.position.clone(); const dir=p.clone().negate().
 function enterBuildingWalk(b){ if(!controlEnabled) return; const d=doorPoint(b.g); target.copy(d); target.y=0; setMarker(d); buildingPending=b;
   burst(new THREE.Vector3(b.g.position.x,1.4,b.g.position.z),'#FFD24D',8); haptic(8); }
 function openShop(){ buildingPending=null; controlEnabled=false; setMarker(null); SFX.bell(); wipe(()=>{ renderShop(); show('shop'); showBack(closeShop); }); SESS.shops++; log('shop_open',{stars:state.avatar.stars}); }
-window.__openShop=()=>openShop(); // test hook
+window.__openShop=()=>openShop(); // test hooks
 function closeShop(){ wipe(()=>{ hide('shop'); hideBack(); controlEnabled=true; }); }
 function spendStars(n,btn){ if(state.avatar.stars<n){ if(btn){ btn.classList.remove('deny'); void btn.offsetWidth; btn.classList.add('deny'); }
     const tip=$('shop-tip'); if(tip) tip.textContent='Read and collect to earn more ⭐!'; SFX.deny(); return false; }
@@ -700,9 +663,7 @@ renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
 renderer.domElement.style.webkitUserSelect='none'; renderer.domElement.style.userSelect='none'; renderer.domElement.style.webkitTouchCallout='none';
 
 // bursts / confetti / bloom
-const bursts=[];
-function burst(pos,color='#FFE9A8',n=24){ for(let i=0;i<n;i++){ const s=new THREE.Mesh(new THREE.SphereGeometry(.08,6,6),new THREE.MeshBasicMaterial({color})); s.position.copy(pos); s.position.y+=1;
-  const d=new THREE.Vector3(Math.random()-.5,Math.random()*1.1,Math.random()-.5).normalize(); bursts.push({m:s,v:d.multiplyScalar(3+Math.random()*3),life:1}); scene.add(s);} }
+const burst=cine.burst; // pooled: one draw call however many sparks fly (was one mesh, geometry and material per spark)
 function confetti(){ const cols=['#FFC83D','#FF8FCF','#8FD0FF','#7EF0C0','#B69CFF'];
   for(let i=0;i<60;i++){ const d=document.createElement('div'); d.className='confetti'; d.style.left=Math.random()*100+'vw'; d.style.background=cols[i%5];
     d.style.animation=`fall ${1.6+Math.random()*1.4}s ${Math.random()*.6}s ease-in forwards`; document.body.appendChild(d); setTimeout(()=>d.remove(),3600);} }
@@ -730,8 +691,9 @@ function wipe(mid){ if(wiping){ try{mid&&mid();}catch(e){} return; } wiping=true
   setTimeout(()=>{ try{mid&&mid();}catch(e){} d.classList.remove('in');
     setTimeout(()=>{ d.remove(); wiping=false; },420); },430); }
 let bloom=0, blooming=false; function startBloom(){ blooming=true; }
+window.__bloom=()=>{ bloom=.99; startBloom(); relightLighthouse(); }; window.__cine=cine; window.__finish=()=>dayProgress(); window.__walk=(x,z)=>{ controlEnabled=true; target.set(x,0,z); }; window.__put=(x,z)=>{ target.set(x,0,z); avatar.position.set(x,0,z); }; // test hook
 function relightLighthouse(){ lhMat.color.set('#f7f0e2'); lhStripeMat.color.set('#e2566b'); lhRoof.material.color.set('#e23e6b');
-  lhLightMat.emissive.set('#FFD24D'); lhLightMat.emissiveIntensity=1.2;
+  lhLightMat.emissive.set('#FFD24D'); lhLightMat.emissiveIntensity=3;
   lhStar.material.color.set('#ffd24d'); lhStar.material.emissive.set('#FFC83D'); lhStar.material.emissiveIntensity=1.0;
   burst(lighthouse.position,'#FFD24D',40); }
 
@@ -795,11 +757,12 @@ function setHint(t){ $('hint').textContent=t; $('hint').style.opacity=1; }
 function heroName(){ return (state.avatar.name&&state.avatar.name.trim())?state.avatar.name.trim():'Revi Star'; }
 let creationMode=false, focusAvatarUntil=0;
 // The headline daily moment: the CHILD's avatar grows (Rumi/Twinkle are supporting cast).
+const GOLD=new THREE.Color('#FFD24D');
 function avatarTransform(accessoryFn,label,then){
   tfPortrait(null); $('tf-emoji').textContent='🌟'; $('tf-title').textContent=`${heroName()} grew today!`; $('tf-sub').textContent='✨ '+label+' ✨';
   heroPerforming=true; if(heroLoaded) playHero(heroActions.dance?'dance':'idle');
   // 1) anticipation: spotlight rises, world dims, camera pushes in, Twinkle gets excited
-  const dimFrom=hemi.intensity; hemi.intensity=dimFrom*0.5; spotOn=1; cineUntil=performance.now()+3650; twinkleSpin(3300);
+  cine.setDim(0.5); spotOn=1; cineUntil=performance.now()+3650; twinkleSpin(3300);
   setTimeout(()=>{ // 2) the reveal: flash + expanding rings + star fountain + accessory + hero glow + sound sting
     screenFlash(); chime('win'); haptic(30);
     if(accessoryFn) accessoryFn();
@@ -808,12 +771,12 @@ function avatarTransform(accessoryFn,label,then){
     if(audioOn) say(`Wow ${heroName()}! YOUR Star Hunter grew today! You unlocked a ${label}!`,{id:'xtra_grew'});
     let g=0; const pulse=()=>{ g+=.04; const e=Math.max(0,Math.sin(g*Math.PI))*0.6;
       avBodyMat.emissive.set('#FFD24D'); avBodyMat.emissiveIntensity=e;
-      heroMats.forEach(m=>{ if(m.emissive){ m.emissive.set('#FFD24D'); m.emissiveIntensity=e*0.8; } });
-      if(g<1) requestAnimationFrame(pulse); else { avBodyMat.emissiveIntensity=.12; heroMats.forEach(m=>{ if(m.emissive) m.emissiveIntensity=.06; }); } };
+      heroMats.forEach(m=>{ if(m.userData.baked){ m.emissive.set('#ffffff').lerp(GOLD,e*0.7); m.emissiveIntensity=1+e; } else { m.emissive.copy(GOLD); m.emissiveIntensity=e*0.8; } }); // glow gold, keep the hero's own colours
+      if(g<1) requestAnimationFrame(pulse); else { avBodyMat.emissiveIntensity=.12; heroMats.forEach(m=>{ m.emissive.set(m.userData.baked?'#ffffff':'#000000'); m.emissiveIntensity=m.userData.baked?1:0; }); } };
     pulse();
   },650);
   // 3) restore + spotlight show-off + Twinkle cheers
-  setTimeout(()=>{ hide('transform'); hemi.intensity=dimFrom; spotOn=0; focusAvatarUntil=performance.now()+2300; twinkleCheer(2000); if(audioOn) say(`Look at you, ${heroName()}!`,{id:'xtra_lookatyou'}); save(); },3650);
+  setTimeout(()=>{ hide('transform'); cine.setDim(1); spotOn=0; focusAvatarUntil=performance.now()+2300; twinkleCheer(2000); if(audioOn) say(`Look at you, ${heroName()}!`,{id:'xtra_lookatyou'}); save(); },3650);
   setTimeout(()=>{ heroPerforming=false; if(then) then(); },5600);
 }
 function recordExcitement(kind){ if(delight[kind]===null){ delight[kind]=Math.round(performance.now()-launchT); log('delight_'+kind,{ms:delight[kind]}); $('obs-readout').textContent=`smile ${delight.smile??'–'}ms · wow ${delight.excited??'–'}ms`; } }
@@ -1189,9 +1152,8 @@ function reachSpot(){ if(reached)return; reached=true; controlEnabled=false; set
 // progression beat per day (avatar always grows; plus day-specific marquee)
 function dayProgress(){
   state.avatar.stars = Math.max(state.avatar.stars, state.day); $('star-num').textContent=state.avatar.stars;
-  setEnergy(100); startBloom(); chime('win');
+  setEnergy(100); startBloom(); relightLighthouse(); chime('win'); // every finished day lights the lighthouse
   if(state.day===1){
-    relightLighthouse();
     setTimeout(()=>{ gloomling.visible=false; twinkle.visible=true; twinkle.position.copy(gloomling.position); state.twinkleForm=1; burst(twinkle.position,'#7EF0C0',30);
       speak('Rumi',`Amazing reading, ${heroName()}! The Lighthouse is shining and the Gloomling became a happy Star Pal. Tap your new friend!`,"Tap Twinkle! 🦊",enableTwinkleTap,'xtra_day1'); },1500);
   } else if(state.day===2){
@@ -1200,7 +1162,7 @@ function dayProgress(){
   } else if(state.day===3){
     twinkleEvolve(()=> avatarTransform(addCape,'Hero Cape',()=> runStarCheck('post',()=>rewardDay()) ));
   } else { // days 4..21: keep the streak rewarding; a weekly milestone gives an extra sparkle
-    twTailStar.material.emissiveIntensity=1.6; relightLighthouse();
+    twTailStar.material.emissiveIntensity=1.6;
     if(state.day%7===0){ avatarTransform(addStar,'Weekly Star',()=>rewardDay()); } else { setTimeout(()=>rewardDay(),900); }
   }
 }
@@ -1358,10 +1320,8 @@ function routeDay(){ // restore prior cosmetics/rumi/twinkle visual state
 // ---------------- Main loop ----------------
 let lastT=performance.now();
 // P4: Harmony Hours — the harbor greets you differently by time of day (applied after the bloom story beat)
-const HOUR=(new Date()).getHours();
-const HOUR_TINT=(HOUR>=5&&HOUR<11)?{sun:'#ffe9c9',sunI:1.05,rim:'#8fb7ff',rimI:0.55,fog:'#dff2ff',lamp:0.55,win:0.35}
-  :(HOUR>=17||HOUR<5)?{sun:'#ffc98f',sunI:0.9,rim:'#c77dff',rimI:0.9,fog:'#c3aede',lamp:1.15,win:0.9}
-  :{sun:'#fff0d0',sunI:1.0,rim:'#b06aff',rimI:0.7,fog:'#cdefff',lamp:0.85,win:0.55};
+const HOUR=QS.get('hour')!==null?+QS.get('hour'):(new Date()).getHours();
+const HOUR_TINT=(HOUR>=5&&HOUR<11)?{lamp:0.55,win:0.35}:(HOUR>=17||HOUR<5)?{lamp:1.15,win:0.9}:{lamp:0.85,win:0.55}; // sky, sun and fog per hour: PALETTES in cinema.js
 let LAMP_BASE=0.85;
 // P4: shooting-star wishes — a streak crosses the sky; catch the landing sparkle for +1 star
 let wishNext=performance.now()+50000, wish=null, wishStreak=null;
@@ -1380,6 +1340,7 @@ function landWish(pos){ wish=new THREE.Mesh(new THREE.OctahedronGeometry(0.3),ne
   wish.position.copy(pos); wish.position.y=0.9; addGlow(wish,{color:'#FFE9A8',size:2.2,opacity:0.85}); scene.add(wish);
   wish.userData.until=performance.now()+7000; burst(pos.clone(),'#FFE9A8',10); }
 const FPS_ON=QS.get('fps')==='1'; let fpsEl=null,fpsN=0,fpsT=performance.now(); // ?fps=1 → live fps/draw-call overlay for device profiling
+const COVERS=['intro','challenge','starcheck','soundwall','shop','parent']; // opaque screens: the world behind them can idle
 function tick(now){ const dt=Math.min((now-lastT)/1000,.05); lastT=now; const t=now/1000;
   // ---- movement with personality: accel/decel, smooth turn, banking, idle life ----
   const dx=target.x-avatar.position.x, dz=target.z-avatar.position.z, d=Math.hypot(dx,dz);
@@ -1399,7 +1360,7 @@ function tick(now){ const dt=Math.min((now-lastT)/1000,.05); lastT=now; const t=
   if(avHair){ avHair.rotation.x=-sp*0.18+Math.sin(t*2.0)*0.03; avHair.rotation.z=avBank*0.6+Math.sin(t*1.3)*0.02; } // hair never static
   if(moving && sp>0.4){ trailT-=dt; if(trailT<=0){ trailT=0.045; spawnTrail(); } } // energy ribbon while moving
   if(moving){ stepDist+=Math.hypot(avatar.position.x-lastStepX,avatar.position.z-lastStepZ); // bloom flowers on land / ripple on water in the hero's wake
-    if(stepDist>0.85){ stepDist=0; const fx=avatar.position.x+(Math.random()-0.5)*0.4, fz=avatar.position.z+(Math.random()-0.5)*0.4; if(Math.hypot(fx,fz)<8.6) spawnStepFlower(fx,fz); else spawnRipple(fx,fz); } }
+    if(stepDist>0.85){ stepDist=0; const fx=avatar.position.x+(Math.random()-0.5)*0.4, fz=avatar.position.z+(Math.random()-0.5)*0.4; if(Math.hypot(fx,fz)<8.6){ spawnStepFlower(fx,fz); cine.dust(avatar.position.x,avatar.position.z); } else { spawnRipple(fx,fz); cine.splash(fx,fz); } } }
   lastStepX=avatar.position.x; lastStepZ=avatar.position.z;
   if(heroMixer) heroMixer.update(dt);
   if(heroLoaded){ // keep the primitive blob fully hidden (hair can get rebuilt after the model loads)
@@ -1419,7 +1380,7 @@ function tick(now){ const dt=Math.min((now-lastT)/1000,.05); lastT=now; const t=
     avatar.rotation.y+=dt*1.4;
   } else { // smooth follow + gentle idle sway when standing still (cinematic breath)
     const sway = moving?0:Math.sin(t*0.6)*0.18, lift = moving?0:Math.sin(t*0.8)*0.03;
-    camera.position.lerp(avatar.position.clone().add(CAM_OFF).add(new THREE.Vector3(sway,0,0)),1-Math.exp(-dt*5)); camera.lookAt(avatar.position.x,1.2+lift,avatar.position.z);
+    camera.position.lerp(avatar.position.clone().add(CAM_OFF).add(new THREE.Vector3(sway,0,0)),1-Math.exp(-dt*5)); camera.lookAt(avatar.position.x,2.1+lift,avatar.position.z-1.5); // aim past the hero: more sky and town, less empty water
   }
   if(marker.visible){ marker.rotation.z+=dt*2; marker.position.y=.1+Math.sin(t*3)*.08; }
   for(let i=sparkles.length-1;i>=0;i--){ const s=sparkles[i], m=s.m; m.rotation.y+=dt*2.4;
@@ -1450,20 +1411,17 @@ function tick(now){ const dt=Math.min((now-lastT)/1000,.05); lastT=now; const t=
     if(np>=rumiWaveUntil && rumiCurrent!=='idle') playRumi('idle'); }
   if(reached===false && controlEnabled && Math.hypot(gloomling.position.x-avatar.position.x,gloomling.position.z-avatar.position.z)<2.0){ reachSpot(); }
   if(buildingPending && controlEnabled){ const d=doorPoint(buildingPending.g); if(Math.hypot(avatar.position.x-d.x,avatar.position.z-d.z)<1.2){ const b=buildingPending; buildingPending=null; b.act(); } }
-  if(blooming&&bloom<1){ bloom=Math.min(1,bloom+dt*.6); skyMat.color.copy(new THREE.Color('#9d97b6')).lerp(new THREE.Color('#ffffff'),bloom); scene.fog.color.copy(FOG_GRAY).lerp(FOG_BRIGHT,bloom);
-    hemi.intensity=.45+.35*bloom; water.material.color.copy(new THREE.Color('#7fb6bf')).lerp(new THREE.Color('#3fc8d2'),bloom); water.material.emissiveIntensity=0.1*bloom; dock.material.color.copy(new THREE.Color('#e7c9a6')).lerp(new THREE.Color('#ffe3b0'),bloom);
+  if(blooming&&bloom<1){ bloom=Math.min(1,bloom+dt*.45); cine.setMood(bloom*bloom*(3-2*bloom)); // moonlit → today's sky, sea, city and light
     flowers.forEach((f,i)=>f.scale.setScalar(Math.max(0,Math.min(1,bloom*1.3-i*0.02))*(0.85+0.3*Math.sin(i)))); }
-  for(let i=bursts.length-1;i>=0;i--){ const b=bursts[i]; b.life-=dt*1.4; b.m.position.addScaledVector(b.v,dt); b.v.y-=dt*4; if(b.life<=0){ scene.remove(b.m); bursts.splice(i,1);} }
   // VFX 2.0 updates: magic star fountain, expanding rings, spotlight disc
   for(let i=magic.length-1;i>=0;i--){ const p=magic[i]; p.life-=dt/p.max; p.m.position.x+=p.vx*dt; p.m.position.y+=p.vy*dt; p.m.position.z+=p.vz*dt; p.vy-=dt*1.2; p.m.rotation.y+=p.spin*dt; p.m.rotation.x+=p.spin*dt; p.m.material.opacity=Math.max(0,p.life); p.m.scale.setScalar(0.6+p.life*0.8); if(p.life<=0){ scene.remove(p.m); magic.splice(i,1);} }
   for(let i=rings.length-1;i>=0;i--){ const r=rings[i]; r.life-=dt*1.3; const s=1+(1-r.life)*5; r.m.scale.set(s,s,1); r.m.material.opacity=Math.max(0,r.life); if(r.life<=0){ scene.remove(r.m); rings.splice(i,1);} }
   for(let i=trail.length-1;i>=0;i--){ const r=trail[i]; r.life-=dt*3.5; r.m.material.opacity=Math.max(0,r.life*0.6); r.m.scale.setScalar(0.5*r.life); if(r.life<=0){ scene.remove(r.m); trail.splice(i,1);} }
   spot.material.opacity+=((spotOn?0.5:0)-spot.material.opacity)*Math.min(1,dt*6); if(spot.material.opacity>0.01){ spot.position.x=avatar.position.x; spot.position.z=avatar.position.z; spot.rotation.z+=dt*0.6; }
   // environment ambience: drifting clouds, twinkling motes, lighthouse halo
-  for(const c of clouds){ c.position.x+=dt*0.6; if(c.position.x>34) c.position.x=-34; }
   for(const tr of trees) tr.g.rotation.z=Math.sin(t*0.8+tr.ph)*0.018; // gentle wind sway
-  lampMat.emissiveIntensity=LAMP_BASE+0.15*Math.sin(t*2.1); // soft lamp breathing
-  water2.material.map.rotation-=dt*0.014; foam.material.opacity=0.26+0.12*Math.sin(t*1.6); skyMesh.rotation.y+=dt*0.0045; // living water + drifting sky
+  lampMat.emissiveIntensity=2.6*(LAMP_BASE+0.12*Math.sin(t*2.1)); // soft lamp breathing
+  cine.setBeam(Math.min(1,lhLightMat.emissiveIntensity)); // the lighthouse beam sweeps once the lantern is lit
   if(controlEnabled && !wish && !wishStreak && performance.now()>wishNext){ launchWish(); wishNext=performance.now()+60000+Math.random()*60000; }
   if(wishStreak){ wishStreak.p+=dt/1.1; const q=Math.min(1,wishStreak.p); wishStreak.s.position.lerpVectors(wishStreak.f,wishStreak.t,q); wishStreak.s.material.opacity=0.95*(1-q*0.35);
     if(q>=1){ scene.remove(wishStreak.s); landWish(wishStreak.t); wishStreak=null; } }
@@ -1472,9 +1430,7 @@ function tick(now){ const dt=Math.min((now-lastT)/1000,.05); lastT=now; const t=
       const g2=pausedLesson?libHouse.position:(gloomling.visible?gloomling.position:shopHouse.position);
       twGuideTarget.set(g2.x,1.8,g2.z); twGuideUntil=np3+3600; twGuideCool=np3+40000; chirp(); } }
   if(wish){ wish.rotation.y+=dt*3; wish.position.y=0.9+Math.sin(t*4)*0.15; if(performance.now()>wish.userData.until){ scene.remove(wish); wish=null; } }
-  if(bloom>=1){ const k=Math.min(1,dt/3); sun.color.lerp(new THREE.Color(HOUR_TINT.sun),k); sun.intensity+=(HOUR_TINT.sunI-sun.intensity)*k;
-    rimLight.color.lerp(new THREE.Color(HOUR_TINT.rim),k); rimLight.intensity+=(HOUR_TINT.rimI-rimLight.intensity)*k;
-    scene.fog.color.lerp(new THREE.Color(HOUR_TINT.fog),k); LAMP_BASE+=(HOUR_TINT.lamp-LAMP_BASE)*k; winMat.emissiveIntensity+=(HOUR_TINT.win-winMat.emissiveIntensity)*k; }
+  if(bloom>=1){ const k=Math.min(1,dt/3); LAMP_BASE+=(HOUR_TINT.lamp-LAMP_BASE)*k; winMat.emissiveIntensity+=(HOUR_TINT.win*2.6-winMat.emissiveIntensity)*k; }
   for(const p of tapProps){ if(p.pop>0){ p.pop=Math.max(0,p.pop-dt*2.6); const s=1+0.16*Math.sin((1-p.pop)*Math.PI); p.g.scale.setScalar(s); } } // tapped-prop squash pop
   for(const n of npcs){ if(n.mixer) n.mixer.update(dt); const np2=performance.now(); // ambient idols: never perfectly still
     if(np2>n.nextAct){ const pick=(n.actions.dance&&Math.random()<0.4)?'dance':(n.actions.wave?'wave':null);
@@ -1482,7 +1438,6 @@ function tick(now){ const dt=Math.min((now-lastT)/1000,.05); lastT=now; const t=
     if(np2>=n.waveUntil && n.current!=='idle') playNpc(n,'idle');
     const dx=avatar.position.x-n.g.position.x, dz=avatar.position.z-n.g.position.z; // turn to watch the hero when close
     const want=Math.hypot(dx,dz)<5 ? Math.atan2(dx,dz) : n.homeYaw; let dy=want-n.g.rotation.y; while(dy>Math.PI)dy-=Math.PI*2; while(dy<-Math.PI)dy+=Math.PI*2; n.g.rotation.y+=dy*Math.min(1,dt*2); }
-  if(water.material.map){ water.material.map.rotation+=dt*0.02; water.material.map.offset.y=Math.sin(t*0.3)*0.01; } // gently shimmering water
   for(const b of butterflies){ b.s.position.set(b.cx+Math.cos(t*b.sp+b.ph)*b.rx, b.h+Math.sin(t*b.sp*2.3+b.ph)*0.25, b.cz+Math.sin(t*b.sp*0.8+b.ph)*b.rz); b.s.material.opacity=0.45+0.35*Math.sin(t*7+b.ph); } // drift + wing flutter
   for(const b of birds){ b.g.position.x+=dt*b.sp; if(b.g.position.x>36){ b.g.position.x=-36; b.g.position.z=-12-Math.random()*24; b.g.position.y=12+Math.random()*8; } const fl=Math.sin(t*8+b.ph)*0.5; b.wl.rotation.z=0.35+fl; b.wr.rotation.z=-0.35-fl; }
   for(let i=stepFx.length-1;i>=0;i--){ const f=stepFx[i]; f.life+=dt; const p=f.life/f.max;
@@ -1497,12 +1452,12 @@ function tick(now){ const dt=Math.min((now-lastT)/1000,.05); lastT=now; const t=
   for(const f of faces){ const np=performance.now(); let m=f.tex.open; // blink + reactive happy expression (uses existing cheer signal)
     if(np<twCheerUntil) m=f.tex.happy; else { if(np>=f.next){ f.blinkUntil=np+120; f.next=np+2200+Math.random()*2800; } if(np<f.blinkUntil) m=f.tex.blink; }
     if(f.pl.material.map!==m){ f.pl.material.map=m; f.pl.material.needsUpdate=true; } }
-  renderer.render(scene,camera);
+  cine.render({dt,t,heroPos:avatar.position,covered:!wiping&&COVERS.some(id=>!$(id).classList.contains('hidden')),still:cineActive||INSPECT});
   if(FPS_ON){ fpsN++; const fn=performance.now(); if(fn-fpsT>=1000){ if(!fpsEl){ fpsEl=document.createElement('div'); fpsEl.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;background:rgba(0,0,0,.65);color:#7ef0c0;font:700 12px monospace;padding:4px 9px;border-radius:8px;pointer-events:none'; document.body.appendChild(fpsEl); }
-    fpsEl.textContent=Math.round(fpsN*1000/(fn-fpsT))+' fps · '+renderer.info.render.calls+' calls · '+((renderer.info.memory&&renderer.info.memory.geometries)||0)+' geo'; fpsN=0; fpsT=fn; } }
+    fpsEl.textContent=Math.round(fpsN*1000/(fn-fpsT))+' fps · '+renderer.info.render.calls+' calls · '+((renderer.info.memory&&renderer.info.memory.geometries)||0)+' geo · '+cine.tier; fpsN=0; fpsT=fn; } }
   requestAnimationFrame(tick);
 }
-addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
+addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); cine.resize(); });
 applyAvatar(); boot(); requestAnimationFrame(tick);
 // Title-screen "Meet the Legends" — rotating tagline under the character portraits.
 (function legendTips(){ const el=$('legend-tip'), intro=$('intro'); if(!el||!intro) return;

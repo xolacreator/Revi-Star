@@ -1,10 +1,11 @@
 // Doodle Stars service worker — offline app shell caching.
 // Bump CACHE when any shell file changes so clients pull fresh copies.
-const CACHE = 'little-legends-a1-v99';
+const CACHE = 'little-legends-a1-v100';
 const SHELL = [
   './',
   './index.html',
   './a1.js',
+  './cinema.js',
   './a1.css',
   './harbor.css',
   './vendor/three.module.min.js',

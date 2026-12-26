@@ -1,6 +1,17 @@
 # RELEASE NOTES — Harmony Harbor (Reventure)
 _Player-facing summary per deployed version. Live channel: GitHub Pages._
 
+## v100 — The harbor comes alive ✨ (2026-12-26)
+- The whole harbor is redrawn: real stone paving, brick buildings, shingle
+  roofs, leafy blossom trees, and a sea that mirrors the town.
+- Every visit starts on a moonlit night. Finish your reading and the sky warms
+  up, the city lights come on, and the lighthouse beam sweeps the water.
+- Morning, daytime and evening each have their own sky.
+- Petals fall, footsteps kick up dust, and lamps cast pools of light.
+- Slower phones switch to a lighter look automatically.
+- Fixed: your hero no longer turns dark after a transformation, and the
+  lighthouse now lights up at the end of every day.
+
 ## (no new build) — Studio Review Day (2026-07-14)
 No player-facing changes today. The whole team-on-paper reviewed the game:
 nine specialist reports now live in `docs/`, and the next five updates are

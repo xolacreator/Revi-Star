@@ -8,7 +8,9 @@ ChildDevelopmentNotes.md · TechnicalRoadmap.md · QAReport.md · AnalyticsPlan.
 v83 design-flow rebuild · v84 companion fix · v85 environment · v86 cohesion ·
 v87 world life · v88 Star Shop · **v89 HUD fixes · v90 P1 Doors & Choreography ·
 v91 P3 Safety & Truth (week-2 verified, 70 draw calls measured) ·
-v92 P2 Sound of the Harbor · v93 World Layout (themed buildings) · v94 Back button · v95 P4 Living Water & Sky** — P1–P4 DONE.
+v92 P2 Sound of the Harbor · v93 World Layout (themed buildings) · v94 Back button · v95 P4 Living Water & Sky** — P1–P4 DONE ·
+**v100 Cinema Pass** (12 rendering techniques, new `cinema.js`).
+Next: profile v100 on a real iPhone (`?fps=1`) before adding any more effects.
 
 ## 🎯 Planned passes (Lead Dev proposal — approval pending)
 | Pass | Contents | Directors served | Impact | Effort |
