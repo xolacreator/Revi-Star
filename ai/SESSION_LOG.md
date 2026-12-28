@@ -208,3 +208,14 @@ each answer. A pointing hand demonstrates every new toy and the Day 1 Twinkle
 tap, which was unvoiced text before.
 Not proven: whether children learn more. That needs real testers.
 
+## 2026-12-28 — v104 Bonus Pass
+New `wardrobe.js`: outfits fixed to the skeleton in its rest pose (crown, cat
+ears, headphones, star hat, fairy wings, cloth cape). Found and fixed: the Day 2
+hat and Day 3 cape rewards were announced but never visible on the 3D hero.
+Star Shop is a boutique with a try-on mirror (tap the card to try, the gold
+button to buy, tap again to take off). Sound Wall is now a garden of every
+voiced letter with a finish line (5 stars, first time each day). Music Hall is
+a copy-me tune game (2 to 5 notes, a slip replays the tune, never a game over;
+5 stars first time each day, then 1). Two outfits add a handful of draw calls.
+Next: real iPhone frame rate, voice lines for the new games, bunting, crystals.
+

@@ -1,6 +1,13 @@
 # RELEASE NOTES — Harmony Harbor (Reventure)
 _Player-facing summary per deployed version. Live channel: GitHub Pages._
 
+## v104 — Dress up, dance, and wake the garden (2026-12-28)
+- Outfits your hero really wears: crown, cat ears, headphones, fairy wings, and
+  the hat and cape you earn on Days 2 and 3.
+- Try anything on in the shop mirror before spending stars.
+- Mira's Sound Garden: wake every letter flower.
+- Zoey's dance: copy her tune, and it grows each round.
+
 ## v103 — Lessons are toys now (2026-12-28)
 - Eight kinds of play in every lesson: pop bubbles, build a word train, solve
   sound riddles, hunt for sounds, trace rainbows and more.

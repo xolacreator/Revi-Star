@@ -6,6 +6,7 @@
 // =====================================================================
 import * as THREE from './vendor/three.module.min.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { createWardrobe } from './wardrobe.js'; // outfits fixed to the hero's skeleton
 import { createCreatures } from './creatures.js'; // Twinkle, the Gloomling, and signs of life
 import { createCinema } from './cinema.js'; // the harbor's look: textures, sky, water, light, lens
 
@@ -226,7 +227,7 @@ function addOutline(mesh,color='#2a2138',thk=0.022){ try{
 }catch(e){} }
 
 const WORLD_R=20;
-const crew=createCreatures(cine);
+const crew=createCreatures(cine), closet=createWardrobe(cine);
 const water=cine.water, dock=cine.dock; // procedural stone plaza + reflecting sea (cinema.js)
 // ---- Lighthouse: a real landmark (striped tower, stone base, gallery, glass lantern, starred roof) ----
 // Materials keep the gloom→bloom story: dim/desaturated now, recolored by relightLighthouse().
@@ -414,8 +415,11 @@ function applyAvatar(){ avBodyMat.color.set(state.avatar.color); avHairMat.color
     heroOutfitMats.forEach(m=>m.color.set(state.avatar.color));
     heroHairMats.forEach(m=>m.color.set(state.avatar.hair));
     heroSkinMats.forEach(m=>m.color.set(state.avatar.skin)); } }
-function addHat(){ if(!state.avatar.cosmetics.includes('hat')) state.avatar.cosmetics.push('hat'); if(heroLoaded) return; if(avHat)return; avHat=new THREE.Mesh(new THREE.ConeGeometry(.45,.5,16),new THREE.MeshStandardMaterial({color:'#FF8FCF',roughness:.6})); avHat.position.y=2.15; avatar.add(avHat); }
-function addCape(){ if(!state.avatar.cosmetics.includes('cape')) state.avatar.cosmetics.push('cape'); if(heroLoaded) return; if(avCape)return; avCape=new THREE.Mesh(new THREE.ConeGeometry(.55,1,12,1,true),new THREE.MeshStandardMaterial({color:'#7B4FC4',side:THREE.DoubleSide,roughness:.7})); avCape.position.set(0,.95,-.28); avatar.add(avCape); }
+// What the hero wears: one thing on the head, one on the back. Day rewards (hat, cape) are now real outfits too.
+function dressHero(){ const own=state.shop.owned; for(const id of ['hat','cape']) if(state.avatar.cosmetics.includes(id)&&!own.includes(id)){ own.push(id); const s=closet.slotOf(id), w=state.shop.wear||(state.shop.wear={}); if(!w[s]) w[s]=id; } closet.outfit(state.shop.wear||{}); }
+function gift(id){ if(!state.shop.owned.includes(id)) state.shop.owned.push(id); (state.shop.wear||(state.shop.wear={}))[closet.slotOf(id)]=id; dressHero(); save(); }
+function addHat(){ if(!state.avatar.cosmetics.includes('hat')) state.avatar.cosmetics.push('hat'); gift('hat'); if(heroLoaded) return; if(avHat)return; avHat=new THREE.Mesh(new THREE.ConeGeometry(.45,.5,16),new THREE.MeshStandardMaterial({color:'#FF8FCF',roughness:.6})); avHat.position.y=2.15; avatar.add(avHat); }
+function addCape(){ if(!state.avatar.cosmetics.includes('cape')) state.avatar.cosmetics.push('cape'); gift('cape'); if(heroLoaded) return; if(avCape)return; avCape=new THREE.Mesh(new THREE.ConeGeometry(.55,1,12,1,true),new THREE.MeshStandardMaterial({color:'#7B4FC4',side:THREE.DoubleSide,roughness:.7})); avCape.position.set(0,.95,-.28); avatar.add(avCape); }
 function addStar(){ if(!state.avatar.cosmetics.includes('star')) state.avatar.cosmetics.push('star'); if(heroLoaded) return; avStar.scale.setScalar(1.7); avStar.material.emissiveIntensity=.95; }
 
 // ---------- Optional rigged anime character (drop-in; silently falls back to the blob) ----------
@@ -476,7 +480,7 @@ function loadHero(){ const loader=new GLTFLoader();
     [avBody,avHead,avStar].forEach(m=>m.visible=false); if(avHair) avHair.visible=false;
     const a=mountCharacter(avatar,avRoot,gltf.animations,{tag:(avRoot.name||'').toLowerCase(),buckets:{all:heroMats,outfit:heroOutfitMats,hair:heroHairMats,skin:heroSkinMats}});
     avatar.children.forEach(c=>{ if(c!==avRoot) c.visible=false; }); // hide every leftover blob part, keep only the model
-    heroMixer=a.mixer; heroActions=a.actions; heroLoaded=true; applyAvatar();
+    heroMixer=a.mixer; heroActions=a.actions; heroLoaded=true; applyAvatar(); closet.mount(avRoot); dressHero();
     // ---- RUMI slot (optional): a different character named "rumi" in the same file replaces her placeholder ----
     if(cands.length>1){ try{ const rRoot=cands.find(c=>(c.name||'').toLowerCase().includes('rumi') && c!==avRoot);
       if(rRoot){ rumi.children.slice().forEach(c=>{ c.visible=false; }); const r=mountCharacter(rumi,rRoot,gltf.animations,{tag:'rumi',buckets:null}); rumiMixer=r.mixer; rumiActions=r.actions; setupRumiWave(); } }catch(e){} }
@@ -560,11 +564,17 @@ function tapGround(cx,cy,juice=true){ if(!controlEnabled)return false; ndc.x=(cx
 let dragging=false, dragTrailT=0;
 // ---------------- STAR SHOP: tap the shop → walk to the door → it opens. Stars buy fun. ----------------
 const SHOP_ITEMS=[
-  {id:'fireworks',emoji:'🎆',name:'Firework Show',price:3,instant:true},
-  {id:'trail_gold',emoji:'⭐',name:'Gold Sparkle Trail',price:8,trail:'#FFC83D'},
-  {id:'trail_pink',emoji:'💗',name:'Pink Sparkle Trail',price:8,trail:'#FF8FCF'},
-  {id:'trail_sky',emoji:'💙',name:'Sky Sparkle Trail',price:8,trail:'#8FD0FF'},
-  {id:'balloons',emoji:'🎈',name:'Party Balloons',price:10},
+  {id:'fireworks',emoji:'🎆',name:'Fireworks',price:3,instant:true},
+  {id:'ears',emoji:'🐱',name:'Cat Ears',price:8,wear:'head'},
+  {id:'phones',emoji:'🎧',name:'Headphones',price:12,wear:'head'},
+  {id:'crown',emoji:'👑',name:'Star Crown',price:18,wear:'head'},
+  {id:'wings',emoji:'🦋',name:'Fairy Wings',price:25,wear:'back'},
+  {id:'hat',emoji:'🧢',name:'Star Hat',gift:2,wear:'head'},
+  {id:'cape',emoji:'🦸',name:'Hero Cape',gift:3,wear:'back'},
+  {id:'trail_gold',emoji:'⭐',name:'Gold Trail',price:8,trail:'#FFC83D'},
+  {id:'trail_pink',emoji:'💗',name:'Pink Trail',price:8,trail:'#FF8FCF'},
+  {id:'trail_sky',emoji:'💙',name:'Sky Trail',price:8,trail:'#8FD0FF'},
+  {id:'balloons',emoji:'🎈',name:'Balloons',price:10},
   {id:'bow',emoji:'🎀',name:"Twinkle's Bow",price:12},
 ];
 let buildingPending=null; // {g,act} — the building we're walking to
@@ -590,25 +600,27 @@ function buildTwinkleBow(){ if(twBow) return; twBow=new THREE.Group(); const m=n
 function fireworksShow(){ confetti(); for(let i=0;i<5;i++){ setTimeout(()=>{ SFX.boom();
   magicBurst(new THREE.Vector3((Math.random()-0.5)*14,6+Math.random()*4,-2-Math.random()*6),40,['#ff4fa6','#ffd24d','#4fd8ff','#7ef0c0'][(Math.random()*4)|0]); },i*450); } }
 function applyShopOwned(){ if(state.shop.owned.includes('balloons')) buildBalloons(); if(state.shop.owned.includes('bow')) buildTwinkleBow(); } // rebuild purchases on load
-function renderShop(){ const ss=$('shop-stars'); if(ss) ss.textContent=state.avatar.stars; const tip=$('shop-tip'); if(tip) tip.textContent='';
-  const host=$('shop-items'); if(!host) return; host.innerHTML='';
-  SHOP_ITEMS.forEach(it=>{ const owned=state.shop.owned.includes(it.id), eq=it.trail&&state.shop.trail===it.id;
-    const row=document.createElement('div'); row.className='shop-item';
-    const priceTag=it.price<=5?'⭐'.repeat(it.price):`⭐×${it.price}`; // price as countable stars, not a numeral to decode
-    const label=it.instant?priceTag:owned?(it.trail?(eq?'✓':'👕'):'✓'):priceTag;
-    const afford=state.avatar.stars>=it.price;
-    row.innerHTML=`<div class="si-ico">${it.emoji}</div><b>${it.name}</b>`;
-    const b=document.createElement('button'); b.className='si-buy'+(owned&&!it.instant?' owned':'')+(eq?' eq':'')+(!owned&&!afford?' short':''); b.textContent=label;
-    b.setAttribute('aria-label',it.name+(owned?' owned':' costs '+it.price+' stars'));
-    if(owned&&!it.instant) row.classList.add('owned-row'); if(eq) row.classList.add('eq-row');
-    b.onclick=()=>{ const has=state.shop.owned.includes(it.id);
+// The mirror: tap anything and see it on YOUR hero before spending a single star.
+function mirror(tryId){ const el=$('shop-mirror'); if(!el) return; const w={...(state.shop.wear||{})}; if(tryId){ const s=closet.slotOf(tryId); if(s) w[s]=tryId; } closet.outfit(w); const back=tryId&&closet.slotOf(tryId)==='back';
+  try{ el.src=portraitOf(avatar,{y:.98,d:4.15,turn:back?2.55:-.32}); reEnter(el); }catch(e){} closet.outfit(state.shop.wear||{}); }
+function renderShop(tryId){ const ss=$('shop-stars'); if(ss) ss.textContent=state.avatar.stars; const tip=$('shop-tip'); if(tip) tip.textContent=''; mirror(tryId);
+  try{ $('shop-keeper').src=portraitOf(twinkle,{y:.80,d:4.0}); }catch(e){}
+  const host=$('shop-items'); if(!host) return; const top=host.scrollTop; host.innerHTML=''; const wear=state.shop.wear||(state.shop.wear={});
+  SHOP_ITEMS.forEach(it=>{ const owned=state.shop.owned.includes(it.id), eq=it.trail?state.shop.trail===it.id:it.wear?wear[it.wear]===it.id:false, locked=it.gift&&!owned;
+    const afford=it.price&&state.avatar.stars>=it.price, card=document.createElement('div'); card.className='shop-item'+(owned&&!it.instant?' owned-row':'')+(eq?' eq-row':'')+(tryId===it.id?' trying':'')+(locked?' locked':'');
+    const price=locked?`🎁 ${it.gift}`:it.price<=5?'⭐'.repeat(it.price):`⭐ ${it.price}`; // few stars are countable; gifts show the day they arrive
+    card.innerHTML=`<div class="si-ico">${it.emoji}</div><b>${it.name}</b>`;
+    const b=document.createElement('button'); b.className='si-buy'+(owned&&!it.instant?' owned':'')+(eq?' eq':'')+(!owned&&!afford?' short':''); b.textContent=owned&&!it.instant?'✓':price;
+    b.setAttribute('aria-label',it.name+(locked?' is a gift for day '+it.gift:owned?(eq?' on':' owned'):' costs '+it.price+' stars'));
+    const act=()=>{ if(locked){ SFX.deny(); return; }
       if(it.instant){ if(spendStars(it.price,b)){ fireworksShow(); log('shop_buy',{id:it.id}); } return; }
-      if(has){ if(it.trail){ state.shop.trail=it.id; applyTrail(it.trail); save(); renderShop(); } return; }
-      if(spendStars(it.price,b)){ state.shop.owned.push(it.id);
-        if(it.trail){ state.shop.trail=it.id; applyTrail(it.trail); }
+      if(owned){ if(it.trail){ state.shop.trail=it.id; applyTrail(it.trail); } else if(it.wear){ wear[it.wear]=eq?null:it.id; SFX.leaf(); } save(); renderShop(); return; } // tap again to take it off
+      if(spendStars(it.price,b)){ state.shop.owned.push(it.id); if(it.trail){ state.shop.trail=it.id; applyTrail(it.trail); } if(it.wear) wear[it.wear]=it.id;
         if(it.id==='balloons') buildBalloons(); if(it.id==='bow') buildTwinkleBow();
-        save(); SFX.fanfare(); confetti(); renderShop(); log('shop_buy',{id:it.id}); } };
-    row.appendChild(b); host.appendChild(row); }); }
+        save(); SFX.fanfare(); confetti(); renderShop(); sparkleAt($('shop-mirror'),16); log('shop_buy',{id:it.id}); } };
+    b.onclick=e=>{ e.stopPropagation(); act(); };
+    card.onclick=()=>{ if(owned||it.instant){ act(); return; } SFX.leaf(); if(it.wear){ document.querySelectorAll('.shop-item.trying').forEach(c=>c.classList.remove('trying')); card.classList.add('trying'); mirror(it.id); } else { card.classList.remove('trying'); void card.offsetWidth; card.classList.add('trying'); } }; // the card tries it on, the gold button buys
+    card.appendChild(b); host.appendChild(card); }); host.scrollTop=top; }
 // ---------------- Building purposes: Library practice, Academy sound wall, Music Hall dance party ----------------
 function startPractice(){ buildingPending=null; controlEnabled=false; setMarker(null); // Rumi's Library: a 5-question practice visit — extra stars, no pressure
   const day=state.day>0?state.day:1; const list=genActivities(day,5);
@@ -616,25 +628,33 @@ function startPractice(){ buildingPending=null; controlEnabled=false; setMarker(
   runActivities(list,()=>{ confetti(); SFX.fanfare();
     const p=praises[(Math.random()*praises.length)|0]; if(audioOn) say(p,{char:'rumi'});
     controlEnabled=true; log('practice_done',{}); },true); log('practice_start',{}); }
-let swLetters=[];
-function openSoundWall(){ buildingPending=null; controlEnabled=false; setMarker(null); // Mira's Academy: tap a letter, hear its sound (all clips already voiced)
-  const day=state.day>0?state.day:1; const host=$('sw-options'); if(!host){ controlEnabled=true; return; }
-  swLetters=[]; for(let i=0;i<8;i++) swLetters.push(LETTERBANK[(day*3+i)%LETTERBANK.length]);
-  host.innerHTML='';
-  swLetters.forEach(L=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=L[0];
-    b.onclick=()=>{ if(audioOn) say(L[1]); b.classList.remove('correct'); void b.offsetWidth; b.classList.add('correct'); sparkleAt(b,5); haptic(6);
-      setTimeout(()=>b.classList.remove('correct'),700); };
+// Mira's Sound Garden: every letter is a flower. Tap it, hear it, see what it starts. Wake all of them for a surprise.
+function openSoundWall(){ buildingPending=null; controlEnabled=false; setMarker(null); const host=$('sw-options'); if(!host){ controlEnabled=true; return; }
+  const L18=LETTERBANK.filter(L=>hasClip(L[1])), awake=new Set(); host.innerHTML=''; const bar=$('sw-bar'); const fill=()=>{ if(bar) bar.style.width=(awake.size/L18.length*100)+'%'; }; fill();
+  L18.forEach((L,i)=>{ const b=document.createElement('button'); b.className='flower'; b.style.setProperty('--h',(i*47)%360); b.style.setProperty('--d',(-i*.31)+'s'); b.innerHTML=`<i></i><span>${L[0]}</span><em>${L[3]}</em>`; b.setAttribute('aria-label',L[0]); let tm=0;
+    b.onclick=()=>{ sayAll([L[1],L[2]]); b.classList.add('awake','show'); clearTimeout(tm); tm=setTimeout(()=>b.classList.remove('show'),1700); sparkleAt(b,5); haptic(6);
+      if(!awake.has(L[0])){ awake.add(L[0]); fill(); if(awake.size===L18.length){ const first=state.gardenDay!==todayKey(); state.gardenDay=todayKey(); setTimeout(()=>{ confetti(); SFX.fanfare(); host.classList.add('party'); setTimeout(()=>host.classList.remove('party'),3200); if(first){ earnStars(5); flyStars(b,5); } sayAll(["Amazing!"],{char:'mira'}); },1500); log('garden_full',{first}); } } };
     host.appendChild(b); });
-  const closeSW=()=>{ wipe(()=>{ hide('soundwall'); hideBack(); controlEnabled=true; }); };
-  wipe(()=>{ show('soundwall'); showBack(closeSW); }); log('soundwall_open',{});
-  const c=$('sw-close'); if(c) c.onclick=closeSW; }
-function danceParty(){ buildingPending=null; if(!controlEnabled) return; controlEnabled=false; setMarker(null); // Zoey's Music Hall: everyone dances!
-  spotOn=1; confetti(); SFX.combo(); haptic(20); log('dance_party',{});
-  if(rumiActions.dance){ playRumi('dance'); rumiWaveUntil=performance.now()+5200; }
-  for(const n of npcs){ if(n.actions.dance){ playNpc(n,'dance'); n.waveUntil=performance.now()+5200; } }
-  heroEmote('dance',5200); twinkleSpin(5000);
-  setTimeout(()=>{ magicBurst(hallHouse.position.clone().add(new THREE.Vector3(0,2.5,0)),30,'#FF8FCF'); },600);
-  setTimeout(()=>{ spotOn=0; controlEnabled=true; },5400); }
+  const closeSW=()=>{ hush(); wipe(()=>{ hide('soundwall'); hideBack(); controlEnabled=true; }); };
+  wipe(()=>{ show('soundwall'); showBack(closeSW); }); log('soundwall_open',{}); const c=$('sw-close'); if(c) c.onclick=closeSW; }
+const todayKey=()=>new Date().toDateString();
+// Zoey's Music Hall: she plays a little tune on the lights, you play it back. Longer each time, never a game over.
+const DANCE_NOTES=[523,659,784,1046]; let danceRun=0;
+function danceParty(){ buildingPending=null; if(!controlEnabled) return; controlEnabled=false; setMarker(null); const run=++danceRun, box=$('dance'), pads=[...box.querySelectorAll('button')], alive=()=>run===danceRun; let seq=[], at=0, round=0, open=false, slips=0; const dots=$('dance-dots');
+  spotOn=1; SFX.combo(); show('dance'); showBack(()=>finish(false)); log('dance_party',{}); const zoey=npcs.find(n=>n.name==='zoey');
+  const light=(i,ms=330)=>{ const p=pads[i]; p.classList.add('lit'); sfx(a=>{ tone(a,{f:DANCE_NOTES[i],type:'triangle',t:.32,g:.15}); tone(a,{f:DANCE_NOTES[i]*2,t:.2,g:.04}); }); setTimeout(()=>p.classList.remove('lit'),ms); };
+  const marks=()=>{ dots.innerHTML=seq.map((_,i)=>`<i class="${i<at?'on':''}"></i>`).join(''); };
+  const showTune=()=>{ if(!alive()) return; open=false; at=0; marks(); box.classList.add('watch'); if(zoey) playNpc(zoey,'dance'); seq.forEach((n,i)=>setTimeout(()=>{ if(alive()) light(n); },550+i*560)); setTimeout(()=>{ if(!alive()) return; open=true; box.classList.remove('watch'); if(round===1||slips>1) pads[seq[0]].classList.add('next'); },650+seq.length*560); };
+  const nextRound=()=>{ if(!alive()) return; round++; slips=0; if(round>4){ finish(true); return; } while(seq.length<round+1){ let n=(Math.random()*4)|0; if(n===seq[seq.length-1]&&seq.length<4) n=(n+1+((Math.random()*3)|0))%4; seq.push(n); } showTune(); };
+  pads.forEach((p,i)=>{ p.onclick=()=>{ if(!open||!alive()) return; pads.forEach(q=>q.classList.remove('next')); light(i,220); haptic(8); sparkleAt(p,4);
+    if(i!==seq[at]){ open=false; slips++; setTimeout(showTune,700); return; } at++; marks(); burst(new THREE.Vector3(avatar.position.x,1.6,avatar.position.z),['#ff5fa8','#ffd24d','#5fd0ff','#7ef0c0'][i],7);
+    if(at===seq.length){ open=false; heroEmote('cheer',900); twinkleCheer(900); SFX.combo(); setTimeout(nextRound,1250); } else if(slips>1) pads[seq[at]].classList.add('next'); }; });
+  function finish(won){ if(!alive()) return; danceRun++; hide('dance'); hideBack(); pads.forEach(q=>q.classList.remove('next','lit')); if(!won){ spotOn=0; controlEnabled=true; return; }
+    const first=state.danceDay!==todayKey(); state.danceDay=todayKey(); earnStars(first?5:1); confetti(); SFX.fanfare(); log('dance_won',{first}); // everyone dances the tune you learned
+    if(rumiActions.dance){ playRumi('dance'); rumiWaveUntil=performance.now()+5200; } for(const n of npcs){ if(n.actions.dance){ playNpc(n,'dance'); n.waveUntil=performance.now()+5200; } }
+    heroEmote('dance',5200); twinkleSpin(5000); setTimeout(()=>magicBurst(hallHouse.position.clone().add(new THREE.Vector3(0,2.5,0)),30,'#FF8FCF'),600); setTimeout(()=>{ spotOn=0; controlEnabled=true; },5400); }
+  setTimeout(nextRound,900); }
+window.__bonus=k=>{ controlEnabled=true; if(k==='wall') openSoundWall(); else danceParty(); }; window.__closet=closet; window.__wear=w=>{ state.shop.wear=w; dressHero(); }; // test hooks
 // Tapping Rumi in the world → she waves and offers a friendly tip (interactive guide).
 const RUMI_TIPS=["Tap the ground to explore — or hold and drag to walk with me!","Look for the glowing star and listen for its sound!","You're doing amazing. Sound it out nice and slow.","Tap Twinkle to say hello!","Every sound you learn makes you shine brighter!"];
 let rumiTipT=0;
@@ -1042,7 +1062,7 @@ function sayItem(a){ if(a.seq){ sayAll(a.seq,{gap:a.template==='riddle'?230:260,
 // The friend in the corner starts gray and gets their colours back, answer by answer.
 let friendPics=null;
 function portraitOf(group,look){ const w=192, sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(30,1,.1,30), rt=new THREE.WebGLRenderTarget(w,w,{samples:4}); const keep={p:group.parent,pos:group.position.clone(),rot:group.rotation.clone(),sc:group.scale.clone(),v:group.visible}, old=renderer.getRenderTarget(), col=renderer.getClearColor(new THREE.Color()), al=renderer.getClearAlpha();
-  const sun=new THREE.DirectionalLight('#fff4e0',2.6); sun.position.set(2,4,5); sc.add(new THREE.HemisphereLight('#ffffff','#a890d8',2.4),sun); group.position.set(0,0,0); group.rotation.set(0,-.12,0); group.scale.setScalar(1); group.visible=true; sc.add(group); cam.position.set(0,look.y+.15,look.d); cam.lookAt(0,look.y,0);
+  const sun=new THREE.DirectionalLight('#fff4e0',2.6); sun.position.set(2,4,5); sc.add(new THREE.HemisphereLight('#ffffff','#a890d8',2.4),sun); group.position.set(0,0,0); group.rotation.set(0,look.turn??-.12,0); group.scale.setScalar(1); group.visible=true; sc.add(group); cam.position.set(0,look.y+.15,look.d); cam.lookAt(0,look.y,0);
   const px=new Uint8Array(w*w*4), cv=document.createElement('canvas'); cv.width=cv.height=w; try{ renderer.setRenderTarget(rt); renderer.setClearColor('#000',0); renderer.clear(); renderer.render(sc,cam); renderer.readRenderTargetPixels(rt,0,0,w,w,px); }finally{ renderer.setRenderTarget(old); renderer.setClearColor(col,al); if(keep.p) keep.p.add(group); group.position.copy(keep.pos); group.rotation.copy(keep.rot); group.scale.copy(keep.sc); group.visible=keep.v; rt.dispose(); }
   const g=cv.getContext('2d'), im=g.createImageData(w,w); for(let y=0;y<w;y++) for(let x=0;x<w;x++){ const s=((w-1-y)*w+x)*4,d=(y*w+x)*4; for(let k=0;k<3;k++) im.data[d+k]=255*Math.pow(px[s+k]/255,1/2.2); im.data[d+3]=px[s+3]; } g.putImageData(im,0,0); return cv.toDataURL(); }
 // First time a new toy appears, a hand shows what to do. Nobody should need to read the instructions.
@@ -1447,7 +1467,7 @@ function tick(now){ const dt=Math.min((now-lastT)/1000,.12); lastT=now; const t=
     if(s.magnet){ s.pop=Math.min(1,s.pop+dt*5); m.scale.setScalar(1+0.6*Math.sin(s.pop*Math.PI)); // scale up before collection
       const goal=new THREE.Vector3(avatar.position.x,1.0,avatar.position.z); m.position.lerp(goal,1-Math.exp(-dt*11)); // fly into the avatar
       if(m.position.distanceTo(goal)<0.45){ collectStar(m.position.clone()); scene.remove(m); sparkles.splice(i,1); } } }
-  crew.tick(t);
+  crew.tick(t); closet.tick(t,avVel);
   if(gloomling.visible){ const u=gloomling.userData, sob=Math.max(0,Math.sin(t*1.1))*Math.sin(t*9)*.012; gloomling.position.y=0; u.body.scale.set(1+Math.sin(t*2)*.022-sob,1-Math.sin(t*2)*.03+sob,1+Math.sin(t*2)*.022); // breathes, with a little sniffle
     const near=Math.hypot(avatar.position.x-gloomling.position.x,avatar.position.z-gloomling.position.z)<6, yaw=near?Math.atan2(avatar.position.x-gloomling.position.x,avatar.position.z-gloomling.position.z):Math.sin(t*.5)*.4; gloomling.rotation.y+=(yaw-gloomling.rotation.y)*Math.min(1,dt*2.5);
     const b=(t%4.1<.13)?.1:1; u.eyes.forEach(e=>{ e.scale.y=b; }); u.drip-=dt; if(u.drip<=0){ u.drip=.32; cine.emit({x:gloomling.position.x+(Math.random()-.5)*.9,y:1.9,z:gloomling.position.z+(Math.random()-.5)*.6,vx:0,vy:-1.1,vz:0,g:2.5,life:.75,size:.055,color:'#9fc4ff',glow:.7}); } }

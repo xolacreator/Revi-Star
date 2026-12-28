@@ -49,3 +49,12 @@ Next: profile v100 on a real iPhone (`?fps=1`) before adding any more effects.
 T1 modularize (L) · T2 fps overlay (S→P3) · T3 SHELL trim (S→P3) ·
 T6 schema version (S→P3) · T5 document QS flags (S) · full-day QA script (M) ·
 hardcoded prop positions (accepted until plaza layout changes)
+
+## Added 2026-12-28 (after v104)
+| Priority | Item | Effort | Player impact | Depends on |
+|---|---|---|---|---|
+| P1 | Frame rate check on a real iPhone (`?fps=1`) | S | High | Founder's phone |
+| P1 | Voice lines for bubble pop, sound hunt, riddle, train, dance, Tap Twinkle | S | High | ElevenLabs credits |
+| P2 | Festival bunting reads as loose shards; crystals look plain | S | Medium | None |
+| P2 | Star Check still uses the old plain layout | M | Medium | None |
+
