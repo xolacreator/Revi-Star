@@ -882,7 +882,7 @@ function pick2(list,not,salt){ const out=[]; for(let k=0;k<list.length&&out.leng
 function itMiddle(W,salt){ const w=W[0], v=w[1]; const d=pick2(VOWELS.map(x=>x[0].toLowerCase()),v,salt);
   return {template:'choose',lead:'What sound is in the middle of…',tail:[w],skillId:'phon.vowel.medial',pic:W[1],prompt:`What sound is in the middle of  ${w}?`,say:vMiddle(w),
     options:shuffleSeed([v,...d].map(x=>({t:x,say:PH[x]})),salt),answer:v}; }
-function itFamily(F){ return {template:'choose',skillId:'read.wordfamily',pic:F[1],prompt:`Which word ends with  -${F[0]}?`,say:vFamily(F[0]),
+function itFamily(F){ return {template:'choose',skillId:'read.wordfamily',pic:F[1],prompt:`Which word ends with  \u2011${F[0]}?`,say:vFamily(F[0]),
     options:shuffleSeed([{t:F[2],say:F[2]},{t:F[3],say:F[3]},{t:F[4],say:F[4]}],F[0].length),answer:F[2]}; }
 function itDigraph(D,salt){ const o=DIGRAPHBANK.filter(x=>x[0]!==D[0]), d=[o[salt%o.length],o[(salt+1)%o.length]]; // tapping "ch" says "chick": the sound inside a word the child knows
   return {template:'choose',lead:'Which letters start the word…',tail:[D[2]],skillId:'phon.digraph',pic:D[3],prompt:`Which letters start  “${D[2]}”?`,say:vDigraph(D),
@@ -917,12 +917,13 @@ function itTrace(TL){ return {template:'trace',snd:TL[1],skillId:'phon.letter.fo
 function itSound(L,salt){ const d=distractors2(L,salt); return {template:'soundMatch',skillId:'phon.letter.sound',pic:L[3],prompt:`Which letter says  ${L[1]}…  like  ${L[2]}?`,say:vSound(L),options:[{t:L[0],say:L[1]},{t:d[0][0],say:d[0][1]},{t:d[1][0],say:d[1][1]}],answer:L[0]}; }
 function itFirst(F,salt){ const d=distractors2(F,salt); return {template:'firstSound',skillId:'phon.onset',pic:F[3],prompt:`What sound does  “${F[2]}”  start with?`,say:vFirst(F),options:[{t:F[0],say:F[1]},{t:d[0][0],say:d[0][1]},{t:d[1][0],say:d[1][1]}],answer:F[0]}; }
 function itWord(S){ return {template:'wordPicture',skillId:'read.sightword',pic:S[1],prompt:`Which word says  “${S[0]}”?`,say:vWord(S[0]),options:[{t:S[0],say:S[0]},{t:S[2],say:S[2]},{t:S[3],say:S[3]}],answer:S[0]}; }
-function itBlend(W,mix){ return {template:'blend',mix:!!mix,...(mix||CVCWORDS.indexOf(W)>20?{lead:"Let's build the word…",tail:[W[0]]}:{}),skillId:'phon.cvc.blend',pic:W[1],word:W[0],say:vBlend(W[0]),prompt:'Tap the sounds in order to read it!',sounds:W[0].split('').map(ch=>({t:ch,say:PH[ch]||ch}))}; }
+const SLOWTAKES=['jam','hen','web']; // their full prompt recordings drag on for 5-10 seconds, so use the short opener
+function itBlend(W,mix){ return {template:'blend',mix:!!mix,...(mix||CVCWORDS.indexOf(W)>20||SLOWTAKES.includes(W[0])?{lead:"Let's build the word…",tail:[W[0]]}:{}),skillId:'phon.cvc.blend',pic:W[1],word:W[0],say:vBlend(W[0]),prompt:'Tap the sounds in order to read it!',sounds:W[0].split('').map(ch=>({t:ch,say:PH[ch]||ch}))}; }
 function itRhyme(R){ return {template:'rhyme',skillId:'phon.rhyme',pic:R[1],prompt:`What rhymes with  “${R[0]}”?`,say:vRhyme(R[0]),options:[{t:R[2],say:R[2]},{t:R[3],say:R[3]},{t:R[4],say:R[4]}],answer:R[2]}; }
-function itCase(L,salt){ const low=L[0].toLowerCase(), d=distractors2(L,salt); return {template:'caseMatch',lead:'Find the little letter that says…',tail:[L[1]],skillId:'read.letter.case',pic:L[0],prompt:`Find the little  ${low}  for  ${L[0]}!`,say:vCase(L),options:[{t:low,say:L[1]},{t:d[0][0].toLowerCase(),say:d[0][1]},{t:d[1][0].toLowerCase(),say:d[1][1]}],answer:low}; }
+function itCase(L,salt){ const low=L[0].toLowerCase(), d=distractors2(L,salt); return {template:'caseMatch',lead:'Find the little letter that says…',tail:[L[1]],skillId:'read.letter.case',letterPic:true,pic:L[0],prompt:'Find the matching little letter!',say:vCase(L),options:[{t:low,say:L[1]},{t:d[0][0].toLowerCase(),say:d[0][1]},{t:d[1][0].toLowerCase(),say:d[1][1]}],answer:low}; }
 function itLast(W,salt){ const last=W[0].slice(-1).toUpperCase(), ans=LETTERBANK.find(e=>e[0]===last)||[last,PH[W[0].slice(-1)]||last], d=distractors2(ans,salt);
   return {template:'lastSound',lead:'What sound do you hear at the end of…',tail:[W[0]],skillId:'phon.coda',pic:W[1],prompt:`What sound does  “${W[0]}”  end with?`,say:vLast(W),options:[{t:ans[0],say:ans[1]},{t:d[0][0],say:d[0][1]},{t:d[1][0],say:d[1][1]}],answer:ans[0]}; }
-function itSight(W){ return {template:'sightRec',skillId:'read.sightword.hf',pic:'📖',prompt:`Tap the word —  ${W[0]}`,say:vSight(W[0]),options:[{t:W[0],say:W[0]},{t:W[1],say:W[1]},{t:W[2],say:W[2]}],answer:W[0]}; }
+function itSight(W){ return {template:'sightRec',skillId:'read.sightword.hf',pic:'📖',prompt:'Tap the word you hear!',say:vSight(W[0]),options:[{t:W[0],say:W[0]},{t:W[1],say:W[1]},{t:W[2],say:W[2]}],answer:W[0]}; }
 // New activity shapes built entirely from clips we already have.
 const PICWORDS=[['cat','🐱'],['sun','☀️'],['dog','🐶'],['pig','🐷'],['hen','🐔'],['bed','🛏️'],['bug','🐛'],['map','🗺️'],['cup','☕'],['box','📦'],['van','🚐'],['web','🕸️'],['fox','🦊'],['hat','🎩'],['bus','🚌'],['log','🪵'],['bat','🦇'],['nut','🥜'],['pen','🖊️']]; // only pictures a five-year-old names the same way
 PICWORDS.forEach(W=>{ if(!VO_LINES[W[0]]) VO_LINES[W[0]]='word_'+W[0]; });
@@ -1101,7 +1102,7 @@ function renderChoose(a){ let opts=a.options.slice();
   if(dayMistakes>=2) opts=opts.filter(o=>o.t===a.answer).concat(opts.filter(o=>o.t!==a.answer).slice(0,1)); // adaptive: fewer options
   const host=$('ch-options');
   if(a.tiles){ const row=document.createElement('div'); row.className='tiles'; a.tiles.forEach(ch=>{ const s=document.createElement('span'); s.textContent=ch; row.appendChild(s); }); host.appendChild(row); seqLight=i=>{ [...row.children].forEach((e,k)=>e.classList.toggle('on',k===i)); setTimeout(()=>{ if(row.children[i]) row.children[i].classList.remove('on'); },700); }; }
-  shuffle(opts).forEach((o,k)=>{ const b=document.createElement('button'); b.className='opt'+(o.pic?' picopt':''); b.textContent=o.t; b.style.setProperty('--k',k); if(o.t===a.answer) b.dataset.ok='1'; b._say=o.say;
+  (a.skillId==='phon.syllable'?opts.sort((x,y)=>x.t-y.t):shuffle(opts)).forEach((o,k)=>{ const b=document.createElement('button'); b.className='opt'+(o.pic?' picopt':''); b.textContent=o.t; b.style.setProperty('--k',k); if(o.t===a.answer) b.dataset.ok='1'; b._say=o.say;
     b.onclick=()=>{ if(o.t===a.answer) correct(a,b,[o.say]); else if(b.classList.contains('dim')) sayAll([o.say]); else wrong(a,b,o.say); };
     host.appendChild(b); }); }
 // The word train: each right letter hops into its carriage, then the whole word rides away.

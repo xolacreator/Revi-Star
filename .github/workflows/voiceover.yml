@@ -11,6 +11,11 @@ on:
         default: 'all'
         type: choice
         options: [all, extra, games, shop, night, middle, family, digraph, syll, core, tut, letters, words, blend, rhyme, case, last, sight, check]
+      ids:
+        description: 'Optional: re-record only these clip ids (space separated)'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -31,6 +36,7 @@ jobs:
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           VO_BATCH: ${{ inputs.batch }}
+          VO_IDS: ${{ inputs.ids }}
         run: node tools/voice/generate.mjs
 
       - name: Commit clips

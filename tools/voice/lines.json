@@ -598,133 +598,133 @@
     {
       "id": "word_cat",
       "character": "narrator",
-      "text": "cat",
+      "text": "Cat.",
       "batch": "words"
     },
     {
       "id": "word_dog",
       "character": "narrator",
-      "text": "dog",
+      "text": "Dog.",
       "batch": "words"
     },
     {
       "id": "word_sun",
       "character": "narrator",
-      "text": "sun",
+      "text": "Sun.",
       "batch": "words"
     },
     {
       "id": "word_bus",
       "character": "narrator",
-      "text": "bus",
+      "text": "Bus.",
       "batch": "words"
     },
     {
       "id": "word_net",
       "character": "narrator",
-      "text": "net",
+      "text": "Net.",
       "batch": "words"
     },
     {
       "id": "word_pig",
       "character": "narrator",
-      "text": "pig",
+      "text": "Pig.",
       "batch": "words"
     },
     {
       "id": "word_red",
       "character": "narrator",
-      "text": "red",
+      "text": "Red.",
       "batch": "words"
     },
     {
       "id": "word_mom",
       "character": "narrator",
-      "text": "mom",
+      "text": "Mom.",
       "batch": "words"
     },
     {
       "id": "word_big",
       "character": "narrator",
-      "text": "big",
+      "text": "Big.",
       "batch": "words"
     },
     {
       "id": "word_hat",
       "character": "narrator",
-      "text": "hat",
+      "text": "Hat.",
       "batch": "words"
     },
     {
       "id": "word_box",
       "character": "narrator",
-      "text": "box",
+      "text": "Box.",
       "batch": "words"
     },
     {
       "id": "word_fox",
       "character": "narrator",
-      "text": "fox",
+      "text": "Fox.",
       "batch": "words"
     },
     {
       "id": "word_hen",
       "character": "narrator",
-      "text": "hen",
+      "text": "Hen.",
       "batch": "words"
     },
     {
       "id": "word_top",
       "character": "narrator",
-      "text": "top",
+      "text": "Top.",
       "batch": "words"
     },
     {
       "id": "word_bug",
       "character": "narrator",
-      "text": "bug",
+      "text": "Bug.",
       "batch": "words"
     },
     {
       "id": "word_cup",
       "character": "narrator",
-      "text": "cup",
+      "text": "Cup.",
       "batch": "words"
     },
     {
       "id": "word_bed",
       "character": "narrator",
-      "text": "bed",
+      "text": "Bed.",
       "batch": "words"
     },
     {
       "id": "word_van",
       "character": "narrator",
-      "text": "van",
+      "text": "Van.",
       "batch": "words"
     },
     {
       "id": "word_jam",
       "character": "narrator",
-      "text": "jam",
+      "text": "Jam.",
       "batch": "words"
     },
     {
       "id": "word_map",
       "character": "narrator",
-      "text": "map",
+      "text": "Map.",
       "batch": "words"
     },
     {
       "id": "word_fan",
       "character": "narrator",
-      "text": "fan",
+      "text": "Fan.",
       "batch": "words"
     },
     {
       "id": "word_rug",
       "character": "narrator",
-      "text": "rug",
+      "text": "Rug.",
       "batch": "words"
     },
     {
@@ -964,7 +964,7 @@
     {
       "id": "word_log",
       "character": "narrator",
-      "text": "log",
+      "text": "Log.",
       "batch": "blend"
     },
     {
@@ -976,7 +976,7 @@
     {
       "id": "word_mop",
       "character": "narrator",
-      "text": "mop",
+      "text": "Mop.",
       "batch": "blend"
     },
     {
@@ -994,7 +994,7 @@
     {
       "id": "word_ten",
       "character": "narrator",
-      "text": "ten",
+      "text": "Ten.",
       "batch": "blend"
     },
     {
@@ -1018,7 +1018,7 @@
     {
       "id": "word_web",
       "character": "narrator",
-      "text": "web",
+      "text": "Web.",
       "batch": "blend"
     },
     {
@@ -1030,169 +1030,169 @@
     {
       "id": "word_zip",
       "character": "narrator",
-      "text": "zip",
+      "text": "Zip.",
       "batch": "blend"
     },
     {
       "id": "word_rat",
       "character": "narrator",
-      "text": "rat",
+      "text": "Rat.",
       "batch": "blend"
     },
     {
       "id": "word_mat",
       "character": "narrator",
-      "text": "mat",
+      "text": "Mat.",
       "batch": "blend"
     },
     {
       "id": "word_sit",
       "character": "narrator",
-      "text": "sit",
+      "text": "Sit.",
       "batch": "blend"
     },
     {
       "id": "word_hop",
       "character": "narrator",
-      "text": "hop",
+      "text": "Hop.",
       "batch": "blend"
     },
     {
       "id": "word_bat",
       "character": "narrator",
-      "text": "bat",
+      "text": "Bat.",
       "batch": "blend"
     },
     {
       "id": "word_pen",
       "character": "narrator",
-      "text": "pen",
+      "text": "Pen.",
       "batch": "blend"
     },
     {
       "id": "word_cub",
       "character": "narrator",
-      "text": "cub",
+      "text": "Cub.",
       "batch": "blend"
     },
     {
       "id": "word_gum",
       "character": "narrator",
-      "text": "gum",
+      "text": "Gum.",
       "batch": "blend"
     },
     {
       "id": "word_hut",
       "character": "narrator",
-      "text": "hut",
+      "text": "Hut.",
       "batch": "blend"
     },
     {
       "id": "word_lip",
       "character": "narrator",
-      "text": "lip",
+      "text": "Lip.",
       "batch": "blend"
     },
     {
       "id": "word_nut",
       "character": "narrator",
-      "text": "nut",
+      "text": "Nut.",
       "batch": "blend"
     },
     {
       "id": "word_wet",
       "character": "narrator",
-      "text": "wet",
+      "text": "Wet.",
       "batch": "blend"
     },
     {
       "id": "word_kid",
       "character": "narrator",
-      "text": "kid",
+      "text": "Kid.",
       "batch": "blend"
     },
     {
       "id": "word_mud",
       "character": "narrator",
-      "text": "mud",
+      "text": "Mud.",
       "batch": "blend"
     },
     {
       "id": "word_jet",
       "character": "narrator",
-      "text": "jet",
+      "text": "Jet.",
       "batch": "blend"
     },
     {
       "id": "word_gem",
       "character": "narrator",
-      "text": "gem",
+      "text": "Gem.",
       "batch": "blend"
     },
     {
       "id": "word_fin",
       "character": "narrator",
-      "text": "fin",
+      "text": "Fin.",
       "batch": "blend"
     },
     {
       "id": "word_pup",
       "character": "narrator",
-      "text": "pup",
+      "text": "Pup.",
       "batch": "blend"
     },
     {
       "id": "word_tag",
       "character": "narrator",
-      "text": "tag",
+      "text": "Tag.",
       "batch": "blend"
     },
     {
       "id": "word_win",
       "character": "narrator",
-      "text": "win",
+      "text": "Win.",
       "batch": "blend"
     },
     {
       "id": "word_dig",
       "character": "narrator",
-      "text": "dig",
+      "text": "Dig.",
       "batch": "blend"
     },
     {
       "id": "word_lid",
       "character": "narrator",
-      "text": "lid",
+      "text": "Lid.",
       "batch": "blend"
     },
     {
       "id": "word_pot",
       "character": "narrator",
-      "text": "pot",
+      "text": "Pot.",
       "batch": "blend"
     },
     {
       "id": "word_dot",
       "character": "narrator",
-      "text": "dot",
+      "text": "Dot.",
       "batch": "blend"
     },
     {
       "id": "word_fit",
       "character": "narrator",
-      "text": "fit",
+      "text": "Fit.",
       "batch": "blend"
     },
     {
       "id": "word_rib",
       "character": "narrator",
-      "text": "rib",
+      "text": "Rib.",
       "batch": "blend"
     },
     {
       "id": "word_bin",
       "character": "narrator",
-      "text": "bin",
+      "text": "Bin.",
       "batch": "blend"
     },
     {
@@ -1648,25 +1648,25 @@
     {
       "id": "word_ship",
       "character": "narrator",
-      "text": "ship",
+      "text": "Ship.",
       "batch": "digraph"
     },
     {
       "id": "word_chick",
       "character": "narrator",
-      "text": "chick",
+      "text": "Chick.",
       "batch": "digraph"
     },
     {
       "id": "word_thumb",
       "character": "narrator",
-      "text": "thumb",
+      "text": "Thumb.",
       "batch": "digraph"
     },
     {
       "id": "word_whale",
       "character": "narrator",
-      "text": "whale",
+      "text": "Whale.",
       "batch": "digraph"
     },
     {
@@ -1678,19 +1678,19 @@
     {
       "id": "word_the",
       "character": "narrator",
-      "text": "the",
+      "text": "The.",
       "batch": "sight"
     },
     {
       "id": "word_and",
       "character": "narrator",
-      "text": "and",
+      "text": "And.",
       "batch": "sight"
     },
     {
       "id": "word_to",
       "character": "narrator",
-      "text": "to",
+      "text": "To.",
       "batch": "sight"
     },
     {
@@ -1702,7 +1702,7 @@
     {
       "id": "word_it",
       "character": "narrator",
-      "text": "it",
+      "text": "It.",
       "batch": "sight"
     },
     {
@@ -1714,13 +1714,13 @@
     {
       "id": "word_is",
       "character": "narrator",
-      "text": "is",
+      "text": "Is.",
       "batch": "sight"
     },
     {
       "id": "word_in",
       "character": "narrator",
-      "text": "in",
+      "text": "In.",
       "batch": "sight"
     },
     {
@@ -1732,13 +1732,13 @@
     {
       "id": "word_go",
       "character": "narrator",
-      "text": "go",
+      "text": "Go.",
       "batch": "sight"
     },
     {
       "id": "word_so",
       "character": "narrator",
-      "text": "so",
+      "text": "So.",
       "batch": "sight"
     },
     {
@@ -1756,7 +1756,7 @@
     {
       "id": "word_at",
       "character": "narrator",
-      "text": "at",
+      "text": "At.",
       "batch": "sight"
     },
     {
@@ -1768,19 +1768,19 @@
     {
       "id": "word_you",
       "character": "narrator",
-      "text": "you",
+      "text": "You.",
       "batch": "sight"
     },
     {
       "id": "word_we",
       "character": "narrator",
-      "text": "we",
+      "text": "We.",
       "batch": "sight"
     },
     {
       "id": "word_my",
       "character": "narrator",
-      "text": "my",
+      "text": "My.",
       "batch": "sight"
     },
     {
@@ -1792,7 +1792,7 @@
     {
       "id": "word_me",
       "character": "narrator",
-      "text": "me",
+      "text": "Me.",
       "batch": "sight"
     },
     {
@@ -1804,7 +1804,7 @@
     {
       "id": "word_see",
       "character": "narrator",
-      "text": "see",
+      "text": "See.",
       "batch": "sight"
     },
     {
@@ -1816,7 +1816,7 @@
     {
       "id": "word_he",
       "character": "narrator",
-      "text": "he",
+      "text": "He.",
       "batch": "sight"
     },
     {
@@ -1828,7 +1828,7 @@
     {
       "id": "word_up",
       "character": "narrator",
-      "text": "up",
+      "text": "Up.",
       "batch": "sight"
     },
     {
@@ -1840,7 +1840,7 @@
     {
       "id": "word_on",
       "character": "narrator",
-      "text": "on",
+      "text": "On.",
       "batch": "sight"
     },
     {
@@ -1864,7 +1864,7 @@
     {
       "id": "word_can",
       "character": "narrator",
-      "text": "can",
+      "text": "Can.",
       "batch": "sight"
     },
     {
@@ -1882,7 +1882,7 @@
     {
       "id": "word_rabbit",
       "character": "narrator",
-      "text": "rabbit",
+      "text": "Rabbit.",
       "batch": "syll"
     },
     {
@@ -1894,7 +1894,7 @@
     {
       "id": "word_tiger",
       "character": "narrator",
-      "text": "tiger",
+      "text": "Tiger.",
       "batch": "syll"
     },
     {
@@ -1906,7 +1906,7 @@
     {
       "id": "word_apple",
       "character": "narrator",
-      "text": "apple",
+      "text": "Apple.",
       "batch": "syll"
     },
     {
@@ -1918,7 +1918,7 @@
     {
       "id": "word_butterfly",
       "character": "narrator",
-      "text": "butterfly",
+      "text": "Butterfly.",
       "batch": "syll"
     },
     {
@@ -1930,7 +1930,7 @@
     {
       "id": "word_banana",
       "character": "narrator",
-      "text": "banana",
+      "text": "Banana.",
       "batch": "syll"
     },
     {
@@ -1942,7 +1942,7 @@
     {
       "id": "word_pencil",
       "character": "narrator",
-      "text": "pencil",
+      "text": "Pencil.",
       "batch": "syll"
     },
     {
@@ -1954,7 +1954,7 @@
     {
       "id": "word_elephant",
       "character": "narrator",
-      "text": "elephant",
+      "text": "Elephant.",
       "batch": "syll"
     },
     {
@@ -1966,7 +1966,7 @@
     {
       "id": "word_flower",
       "character": "narrator",
-      "text": "flower",
+      "text": "Flower.",
       "batch": "syll"
     },
     {
@@ -1978,7 +1978,7 @@
     {
       "id": "word_dinosaur",
       "character": "narrator",
-      "text": "dinosaur",
+      "text": "Dinosaur.",
       "batch": "syll"
     },
     {
@@ -1990,25 +1990,25 @@
     {
       "id": "word_cookie",
       "character": "narrator",
-      "text": "cookie",
+      "text": "Cookie.",
       "batch": "syll"
     },
     {
       "id": "num_1",
       "character": "narrator",
-      "text": "1",
+      "text": "One!",
       "batch": "syll"
     },
     {
       "id": "num_2",
       "character": "narrator",
-      "text": "2",
+      "text": "Two!",
       "batch": "syll"
     },
     {
       "id": "num_3",
       "character": "narrator",
-      "text": "3",
+      "text": "Three!",
       "batch": "syll"
     },
     {
@@ -2068,7 +2068,7 @@
     {
       "id": "word_tip",
       "character": "narrator",
-      "text": "tip",
+      "text": "Tip.",
       "batch": "family"
     },
     {

@@ -108,7 +108,7 @@ for(const D of DIGRAPHBANK) push(digraph,'word_'+D[2],D[2],'digraph'); // real w
 
 const syll=[];
 for(const S of SYLLBANK){ push(syll,'q_syl_'+S[0],vSyll(S[0]),'syll'); push(syll,'word_'+S[0],S[0],'syll'); }
-for(const n of ['1','2','3']) push(syll,'num_'+n,n,'syll');
+for(const [n,w] of [['1','One!'],['2','Two!'],['3','Three!']]) push(syll,'num_'+n,w,'syll'); // spelled out: a bare digit can come back in another language
 
 // ---- Today's games: every instruction a pre-reader needs. Openers end with "…" and are joined to a word or sound clip.
 const say=(batch,character,L,o={})=>L.map(([id,text])=>({id,character,text,batch,...o}));
@@ -132,5 +132,6 @@ const night=[
 const doc=JSON.parse(await readFile('tools/voice/lines.json','utf8'));
 const kept=doc.lines.filter(l=>!['letters','words','blend','rhyme','case','last','sight','check','extra','middle','family','digraph','syll','shop','mission','night','games'].includes(l.batch));
 doc.lines=[...kept,...extra,...games,...shop,...night,...words,...blend,...letters,...rhyme,...digraph,...sight,...syll,...family,...kase,...last,...middle,...check]; // most useful first: a run that hits the monthly limit still helps
+for(const l of doc.lines) if(l.id.startsWith('word_')) l.text=l.text[0].toUpperCase()+l.text.slice(1).replace(/[.!]?$/,'.'); // a full stop gives single words a clean ending
 await writeFile('tools/voice/lines.json', JSON.stringify(doc,null,2)+'\n');
 console.log(`lines.json: ${doc.lines.length} lines`);

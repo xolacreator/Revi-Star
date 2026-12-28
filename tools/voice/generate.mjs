@@ -68,11 +68,13 @@ async function tts(file, text, voiceKey) {
 // Optional batching: VO_BATCH=letters|words|blend|check|core|all (default all).
 // Lines with no "batch" are treated as "core". Lets us spread generation across runs.
 const BATCH = (process.env.VO_BATCH || 'all').trim();
-const selected = lines.filter(l => BATCH === 'all' || (l.batch || 'core') === BATCH);
+// VO_IDS="word_it num_2" re-records just those clips (another take), whatever the batch.
+const IDS = (process.env.VO_IDS || '').split(/[\s,]+/).filter(Boolean);
+const selected = IDS.length ? lines.filter(l => IDS.includes(l.id)) : lines.filter(l => BATCH === 'all' || (l.batch || 'core') === BATCH);
 console.log(`Batch "${BATCH}": ${selected.length} of ${lines.length} lines`);
 
 const GUIDES = ['rumi', 'mira', 'zoey'];
-const FORCE = !!process.env.VO_FORCE; // set VO_FORCE=1 to re-render existing clips
+const FORCE = !!process.env.VO_FORCE || IDS.length > 0; // set VO_FORCE=1 to re-render existing clips
 const have = new Set((await readdir(OUT)).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4)));
 const stems = []; let made = 0, skipped = 0;
 async function maybe(file, text, voiceKey) {
