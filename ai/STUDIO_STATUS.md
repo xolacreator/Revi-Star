@@ -5,7 +5,7 @@ _Live URL: https://xolacreator.github.io/revi-star/ (GitHub Pages, auto-deploy o
 ## What the product is right now
 A web/PWA prototype (Three.js r184, vanilla JS, no build step) of a K-pop
 magical-idol reading adventure for ages 5–7. One ~1,300-line module (`a1.js`)
-drives a 3D harbor world + 2D overlay screens. Fully voiced with 175 ElevenLabs
+drives a 3D harbor world + 2D overlay screens. Fully voiced with 378 ElevenLabs
 clips (voiced-only content filter keeps unvoiced questions parked). 21
 questions/day across 9 phonics skill types with difficulty progression.
 
@@ -17,7 +17,7 @@ questions/day across 9 phonics skill types with difficulty progression.
 | Cast presence | Rigged GLB hero + weekly guide + ambient idols (Mira/Zoey) with idle/dance/wave + voiced tap-greetings (v87) |
 | Delight layer | All props tappable (pop+sparkle+chirp+haptic); sparkle burst + coach hop on correct answers (v80, v87) |
 | Economy | Stars: +1/correct answer, +1/world sparkle. **Star Shop** (first enterable building): fireworks, 3 equip trails, plaza balloons, Twinkle's bow; purchases persist (v88) |
-| Learning engine | 9 skill types, 21/day, difficulty ramp, voiced-only filter, adaptive hints/modeling, finger tracing |
+| Learning engine | 14 skills in 16 kinds of play, 21/day, difficulty ramp, voiced-only filter, adaptive hints/modeling, finger tracing |
 | Voice pipeline | ElevenLabs premade cast; GitHub Action batch generation; quota-resilient partial commits |
 | PWA | Service worker v88, network-first HTML/JS/CSS + `?v=` cache-busting (stale-CSS incident fixed) |
 

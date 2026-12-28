@@ -23,7 +23,7 @@ Next: profile v100 on a real iPhone (`?fps=1`) before adding any more effects.
 | ~~P6 Living Town~~ | ✅ shipped v96 (fireflies, petals, lamp flash, Twinkle idle-helper, bigger hit areas; NPC schedules deferred) | | | |
 
 ## 🔴 High (unscheduled)
-- **Voice batches the moment ElevenLabs quota resets** (founder action): blocked
+- DONE (v107): **Voice batches the moment ElevenLabs quota resets** (founder action): blocked
   skills (blend/rhyme/case/sight) → shop lines → mission intros → celebrations
 - Modularize a1.js (T1) — must land before P5/interiors
 - Avatar cosmetics attach to GLB hero bones (Art 8 — transform rewards invisible on real hero)
@@ -54,7 +54,7 @@ hardcoded prop positions (accepted until plaza layout changes)
 | Priority | Item | Effort | Player impact | Depends on |
 |---|---|---|---|---|
 | P1 | Frame rate check on a real iPhone (`?fps=1`) | S | High | Founder's phone |
-| P1 | Voice lines for bubble pop, sound hunt, riddle, train, dance, Tap Twinkle | S | High | ElevenLabs credits |
+| DONE v107 | Voice lines for bubble pop, sound hunt, riddle, train, dance, Tap Twinkle | S | High | ElevenLabs credits |
 | P2 | Festival bunting reads as loose shards; crystals look plain | S | Medium | None |
 | P2 | Star Check still uses the old plain layout | M | Medium | None |
 

@@ -1,6 +1,9 @@
 # RELEASE NOTES — Harmony Harbor (Reventure)
 _Player-facing summary per deployed version. Live channel: GitHub Pages._
 
+## v107 - The harbor finds its voice
+Twinkle, Mira, Zoey and Rumi speak in every place and every game, and lessons have eight new kinds of question.
+
 ## v104 — Dress up, dance, and wake the garden (2026-12-28)
 - Outfits your hero really wears: crown, cat ears, headphones, fairy wings, and
   the hat and cape you earn on Days 2 and 3.

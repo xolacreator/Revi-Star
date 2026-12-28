@@ -72,8 +72,16 @@ function populateVoicePicker(){ const sel=$('pc-voice'); if(!sel) return; sel.in
   sel.onchange=()=>{ if(sel.value) say('',{id:sel.value}); }; // play the picked voice on selection too
 }
 // ---- AI voice clips (assets/vo/<id>.mp3) — film/TV-style; auto-used when present, TTS otherwise ----
-const VO_HAVE={}; // id -> preloaded Audio (only ids listed in assets/vo/manifest.json)
-function loadVOManifest(){ try{ fetch('assets/vo/manifest.json').then(r=>r.ok?r.json():[]).then(ids=>{ (ids||[]).forEach(id=>{ const a=new Audio('assets/vo/'+id+'.mp3'); a.preload='auto'; VO_HAVE[id]=a; }); }).catch(()=>{}); }catch(e){} }
+const VO_HAVE={}; // ids listed in assets/vo/manifest.json. The audio itself loads on demand: hundreds of clips at launch would slow a phone down.
+const voEl={}, voQueue=[]; let voTimer=0;
+const clipEl=id=>voEl[id]||(voEl[id]=Object.assign(new Audio('assets/vo/'+id+'.mp3'),{preload:'auto'}));
+const clipKey=(cid,char)=>{ const k=cid+'__'+charProfile(char||'narrator'); return VO_HAVE[k]?k:VO_HAVE[cid]?cid:null; };
+function loadVOManifest(){ try{ fetch('assets/vo/manifest.json').then(r=>r.ok?r.json():[]).then(ids=>{ (ids||[]).forEach(id=>{ VO_HAVE[id]=1; });
+    warm(Object.keys(VO_HAVE).filter(id=>/^(praise|fb|cel)_|^(xtra_thisone|explore_first)/.test(id))); }).catch(()=>{}); }catch(e){} }
+// Fetch clips a few moments before they are needed: now = this question, otherwise a quiet trickle.
+function warm(ids,now){ ids.forEach(id=>{ if(!id||voEl[id]) return; if(now) clipEl(id); else if(!voQueue.includes(id)) voQueue.push(id); });
+  if(voQueue.length&&!voTimer) voTimer=setInterval(()=>{ const id=voQueue.shift(); if(id) clipEl(id); if(!voQueue.length){ clearInterval(voTimer); voTimer=0; } },300); }
+const itemClips=a=>[a.lead,...(a.tail||[]),...(a.seq||[]),a.say,a.word,...(a.options||a.bubbles||a.sounds||[]).map(o=>o.say)].filter(Boolean).map(t=>{ const c=clipIdFor(t); return c&&clipKey(c,coachChar); });
 // Stable text -> clip-id map for authored lines (so rendering assets/vo/<id>.mp3 auto-replaces
 // that line with a film/TV-style AI voice). Dynamic lines with the child's name stay on TTS.
 const VO_LINES={
@@ -113,7 +121,7 @@ let lastSay=null; // remembered so the HUD 🔊 can replay the last line
 const VO_MISS={};
 function say(t,{rate=null,pitch=null,then=null,char='narrator',id=null}={}){
   if(t||id) lastSay={t,id,char};
-  const cid=clipIdFor(t,id); if(cid && audioOn){ const ck=charProfile(char); const pick=VO_HAVE[cid+'__'+ck]||VO_HAVE[cid]; if(pick && playClip(pick,then)) return; } // per-character AI clip, then generic
+  const cid=clipIdFor(t,id); if(cid && audioOn){ const pick=clipKey(cid,char); if(pick && playClip(clipEl(pick),then)) return; } // per-character AI clip, then generic
   if(cid && audioOn && !VO_MISS[cid]){ VO_MISS[cid]=1; log('vo_missing',{clip:cid}); } // live voice-coverage debt
   if(!ALLOW_TTS || !audioOn || !('speechSynthesis' in window)){ stopAudio(); if(then) setTimeout(then,500); return; } // no clip → silent (no robotic), keep flow alive
   const pr=VOICE_PROFILE[charProfile(char)]||VOICE_PROFILE.narrator;
@@ -618,7 +626,7 @@ function renderShop(tryId){ const ss=$('shop-stars'); if(ss) ss.textContent=stat
     const b=document.createElement('button'); b.className='si-buy'+(owned&&!it.instant?' owned':'')+(eq?' eq':'')+(!owned&&!afford?' short':''); b.textContent=owned&&!it.instant?'✓':price;
     b.setAttribute('aria-label',it.name+(locked?' is a gift for day '+it.gift:owned?(eq?' on':' owned'):' costs '+it.price+' stars'));
     const act=()=>{ if(locked){ SFX.deny(); line('shop_item_'+it.id,'twinkle'); return; }
-      if(it.instant){ if(spendStars(it.price,b)){ fireworksShow(); log('shop_buy',{id:it.id}); } return; }
+      if(it.instant){ if(spendStars(it.price,b)){ fireworksShow(); line('shop_item_fireworks','twinkle'); log('shop_buy',{id:it.id}); } return; }
       if(owned){ if(it.trail){ state.shop.trail=it.id; applyTrail(it.trail); } else if(it.wear){ wear[it.wear]=eq?null:it.id; SFX.leaf(); if(!eq) line('shop_equip','twinkle'); } save(); renderShop(); return; } // tap again to take it off
       if(spendStars(it.price,b)){ state.shop.owned.push(it.id); if(it.trail){ state.shop.trail=it.id; applyTrail(it.trail); } if(it.wear) wear[it.wear]=it.id;
         if(it.id==='balloons') buildBalloons(); if(it.id==='bow') buildTwinkleBow();
@@ -1085,7 +1093,7 @@ function renderPop(a){ const host=$('ch-options'); let left=a.bubbles.filter(b=>
       else { b.classList.remove('wrongshake'); void b.offsetWidth; b.classList.add('wrongshake'); mistakes++; itemHints++; starStreak=0; coach('think','Listen again!'); sayAll([o.say,"Almost! Listen again.",a.snd],{char:coachChar}); if(mistakes>=2) glowNext(); } };
     host.appendChild(b); }); }
 function glowNext(){ const r=$('ch-options').querySelector('[data-ok]:not(.popped)'); if(r){ r.classList.add('glowhint'); setTimeout(()=>r.classList.remove('glowhint'),1800); } }
-function renderActivity(){ if(lessonExited) return; const a=curList[curIdx]; mistakes=0; itemHints=0; itemModeled=false; itemStart=performance.now();
+function renderActivity(){ if(lessonExited) return; const a=curList[curIdx]; warm(curList.slice(curIdx,curIdx+2).flatMap(itemClips),true); if(!curIdx) warm(curList.flatMap(itemClips)); mistakes=0; itemHints=0; itemModeled=false; itemStart=performance.now();
   coach('smile', a.coachLine || a.prompt);
   const ch=$('challenge'); ch.dataset.play=PLAYSET[a.template]||'pad'; ch.classList.toggle('letterpic',!!a.letterPic); showFriend(); seqLight=null;
   $('ch-pic').textContent=a.pic; $('ch-prompt').textContent=a.prompt; $('ch-options').innerHTML=''; renderLights();

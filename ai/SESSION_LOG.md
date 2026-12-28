@@ -219,3 +219,10 @@ a copy-me tune game (2 to 5 notes, a slip replays the tune, never a game over;
 5 stars first time each day, then 1). Two outfits add a handful of draw calls.
 Next: real iPhone frame rate, voice lines for the new games, bunting, crystals.
 
+## Voice Pass (v105-v107)
+- Recorded 203 clips through the Generate Voiceover workflow (free monthly credits). Script cut from 365 clips to 203 by joining shared openers to word and sound clips, and by dropping lines the game never spoke.
+- Unlocked: middle sounds, digraphs, syllables, word families, rhymes, letter matching, ending sounds, sight words. Lessons went from 8 kinds of play to 16 (14 skills).
+- A question is only served when the question and every tappable answer can speak.
+- New spoken moments: shop (Twinkle), Sound Garden (Mira), dance (Zoey), goodnight lines, "come back tomorrow", help for a stuck child.
+- Clips load on demand (25 at launch instead of 378). `ids` input on the workflow re-records chosen clips.
+- Checked with an offline recogniser, not by ear: single words need a human listen. Digit scripts came back in another language, so numbers are spelled out.
