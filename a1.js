@@ -26,7 +26,7 @@ let state = load() || {
 };
 if(!state.shop) state.shop={owned:[],trail:null}; // Star Shop: purchases persist across days
 if(!state.v) state.v=1; // save-schema version — bump with a migrate step when the shape changes
-// ?q=high|mid|low pin render quality · ?hour=0-23 preview the time-of-day sky
+// ?q=high|mid|low|min pin render quality · ?hour=0-23 preview the time-of-day sky
 // Debug QS flags: ?day=N jump to day (testing week 2+) · ?fps=1 perf overlay · ?hero3d=0 blob hero
 // ?allskills=1 bypass voiced-only filter · ?observe=1 researcher bar · ?bg=<url> custom sky · ?hero=<url> custom rig
 let events = (()=>{ try{ return JSON.parse(localStorage.getItem(EKEY))||[]; }catch(e){ return []; } })();
@@ -1340,8 +1340,8 @@ function landWish(pos){ wish=new THREE.Mesh(new THREE.OctahedronGeometry(0.3),ne
   wish.position.copy(pos); wish.position.y=0.9; addGlow(wish,{color:'#FFE9A8',size:2.2,opacity:0.85}); scene.add(wish);
   wish.userData.until=performance.now()+7000; burst(pos.clone(),'#FFE9A8',10); }
 const FPS_ON=QS.get('fps')==='1'; let fpsEl=null,fpsN=0,fpsT=performance.now(); // ?fps=1 → live fps/draw-call overlay for device profiling
-const COVERS=['intro','challenge','starcheck','soundwall','shop','parent']; // opaque screens: the world behind them can idle
-function tick(now){ const dt=Math.min((now-lastT)/1000,.05); lastT=now; const t=now/1000;
+const COVERS=['intro','challenge','starcheck','soundwall','shop','parent','transform','reward']; // opaque screens: the world behind them can idle
+function tick(now){ const dt=Math.min((now-lastT)/1000,.12); lastT=now; const t=now/1000;
   // ---- movement with personality: accel/decel, smooth turn, banking, idle life ----
   const dx=target.x-avatar.position.x, dz=target.z-avatar.position.z, d=Math.hypot(dx,dz);
   const want = d>0.12 ? 6 : 0;

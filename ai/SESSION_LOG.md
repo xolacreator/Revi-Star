@@ -169,3 +169,15 @@ Debt: `?bg=` image is not reflected in the sea; bunting is still edge-on.
 Fixed on the way: the hero's colours were left almost black after every
 transformation (the pulse overwrote a baked emissive material); the
 lighthouse never relit on days 2 and 3; HUD "Harmony" label was clipped.
+
+## 2026-12-28 — v101 Speed Pass (founder on a phone: "feels slow")
+Profiled per pass and per object. The sea was 29% of a frame and the plaza
+21%; the sea was shaded under the whole plaza and the sky behind everything.
+Now: solids first, then plaza, a ring-shaped sea, and the sky last. Sea and
+sky shaders skip work that cannot show. Main pass about 30% cheaper per
+pixel, sea -78% (software GPU, same settings). Mirrors and shadows refresh
+every other frame. HUD frosted-glass blur removed (costly over a live canvas).
+Quality now starts at `mid`, reacts in ~2 s, tries `high` once if there is
+room, and detects the 30 fps Low Power Mode cap. New `min` tier; `low` keeps
+reflections and bloom. Below 20 fps the game no longer runs in slow motion.
+NOT verified: real phone frame rate.

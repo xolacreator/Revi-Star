@@ -12,7 +12,7 @@
 //  10 volumetric light     lighthouse beam, lamp cones, city searchlights
 //  11 motion blur          edge-only, and off for prefers-reduced-motion
 //  12 colour grade         soft highlight roll-off, split toning, vignette, dither
-//  a1.js owns the game; this file owns the pixels. ?q=high|mid|low pins the quality.
+//  a1.js owns the game; this file owns the pixels. ?q=high|mid|low|min pins the quality.
 // =====================================================================
 import * as THREE from './vendor/three.module.min.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
@@ -48,15 +48,17 @@ export function createCinema({ renderer, scene, camera, qs, lights }) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canHDR = !!(renderer.extensions.get('EXT_color_buffer_float') || renderer.extensions.get('EXT_color_buffer_half_float'));
   const HDR = canHDR ? THREE.HalfFloatType : THREE.UnsignedByteType;
+  // Every tier keeps the whole look; what changes is resolution and how often mirrors and shadows refresh. Only "min" drops effects.
   const TIERS = {
-    high: { dpr:2,    samples:4, refl:640, every:1, shadow:2048, shadowEvery:1, bloom:1, blur:1 },
-    mid:  { dpr:1.5,  samples:4, refl:384, every:2, shadow:1024, shadowEvery:2, bloom:1, blur:1 },
-    low:  { dpr:1.25, samples:2, refl:0,   every:0, shadow:1024, shadowEvery:3, bloom:0, blur:0 },
+    high: { dpr:1.75, samples:4, refl:512, every:2, shadow:2048, shadowEvery:2, bloom:1, blur:1 },
+    mid:  { dpr:1.4,  samples:4, refl:384, every:2, shadow:1024, shadowEvery:2, bloom:1, blur:1 },
+    low:  { dpr:1.1,  samples:2, refl:256, every:3, shadow:1024, shadowEvery:3, bloom:1, blur:0 },
+    min:  { dpr:.9,   samples:0, refl:0,   every:0, shadow:512,  shadowEvery:4, bloom:0, blur:0 },
   };
   const pinned = qs.get('q');
-  let saved = null; try { saved = JSON.parse(localStorage.getItem('ll_quality')); } catch (e) {}
-  let tier = TIERS[pinned] ? pinned : !canHDR ? 'low' : (saved && TIERS[saved.t] && Date.now() - saved.at < 3 * 864e5) ? saved.t : 'high';
-  const ORDER = ['high', 'mid', 'low'];
+  let saved = null; try { saved = JSON.parse(localStorage.getItem('ll_quality2')); } catch (e) {}
+  let tier = TIERS[pinned] ? pinned : !canHDR ? 'min' : (saved && TIERS[saved.t] && Date.now() - saved.at < 3 * 864e5) ? saved.t : 'mid';
+  const ORDER = ['high', 'mid', 'low', 'min'];
 
   renderer.shadowMap.type = THREE.PCFShadowMap;          // filtered (soft) in this three.js release
   renderer.shadowMap.autoUpdate = false;                 // render() decides how often shadows redraw
@@ -69,7 +71,7 @@ export function createCinema({ renderer, scene, camera, qs, lights }) {
   function rt(size, type, { srgb = false, mips = true, wrap = false } = {}) {
     const t = new THREE.WebGLRenderTarget(size, size, { type, depthBuffer:false, generateMipmaps:mips,
       minFilter: mips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, magFilter: THREE.LinearFilter,
-      colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace, anisotropy: mips ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 1 });
+      colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace, anisotropy: mips ? Math.min(4, renderer.capabilities.getMaxAnisotropy()) : 1 });
     if (wrap) t.texture.wrapS = t.texture.wrapT = THREE.RepeatWrapping;
     return t;
   }
@@ -178,17 +180,17 @@ export function createCinema({ renderer, scene, camera, qs, lights }) {
       if(detail>.5){ vec2 q=d.xz/(y+.16);
         vec2 g=vec2(atan(d.x,-d.z)*70.,d.y*80.); vec2 id=floor(g); vec2 o=h22(id)*.7+.15; float tw=.6+.4*sin(uTime*2.+h21(id)*40.);
         c+=vec3(.9,.95,1.2)*smoothstep(.11,.0,length(fract(g)-o))*step(.86,h21(id+3.))*tw*uStars*smoothstep(.04,.16,y)*1.7;
-        float w=fbm(vec2(q.x*.7+uTime*.012,q.y*.35)); float band=exp(-pow((d.y-.20-.12*(w-.5)*2.)*9.,2.));
-        c+=mix(vec3(.16,.9,.75),vec3(.85,.30,.95),smoothstep(.3,.7,w))*band*(.35+.65*vn(vec2(q.x*7.+uTime*.05,1.)))*uAurora*.42;
-        float cl=fbm(q*vec2(.55,1.1)+vec2(uTime*.010,0.)); cl=smoothstep(.50,.78,cl)*smoothstep(.02,.14,y)*(1.-smoothstep(.42,.7,y));
-        c=mix(c,uCloud*(.55+.6*pow(s,3.))+uSunCol*.012*pow(s,10.),cl*.72); }
+        if(uAurora>.02&&y>.02&&y<.6){ float w=fbm(vec2(q.x*.7+uTime*.012,q.y*.35)); float band=exp(-pow((d.y-.20-.12*(w-.5)*2.)*9.,2.));
+        c+=mix(vec3(.16,.9,.75),vec3(.85,.30,.95),smoothstep(.3,.7,w))*band*(.35+.65*vn(vec2(q.x*7.+uTime*.05,1.)))*uAurora*.42; }
+        if(y>.02&&y<.7){ float cl=fbm(q*vec2(.55,1.1)+vec2(uTime*.010,0.)); cl=smoothstep(.50,.78,cl)*smoothstep(.02,.14,y)*(1.-smoothstep(.42,.7,y));
+        c=mix(c,uCloud*(.55+.6*pow(s,3.))+uSunCol*.012*pow(s,10.),cl*.72); } }
       return d.y<0.?mix(uHor,uFog_,smoothstep(0.,-.12,d.y)):c; }`.replace('uFog_', 'uLow*.35');
   const skyU = { uBg:{ value:null }, uHasBg:{ value:0 }, uDetail:{ value:1 } }; for (const k of ['uTop','uMid','uLow','uHor','uCloud','uSunCol','uSunDir','uTime','uStars','uAurora','uBloom']) skyU[k] = U[k];
   const skyMat = new THREE.ShaderMaterial({ side:THREE.BackSide, depthWrite:false, fog:false, uniforms:skyU,
     vertexShader:`varying vec3 vD; varying vec2 vUv; void main(){ vUv=uv; vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
     fragmentShader:`precision highp float; varying vec3 vD; varying vec2 vUv; uniform sampler2D uBg; uniform float uHasBg,uDetail,uBloom;\n${NOISE}\n${SKY}
       void main(){ vec3 c=skyColor(normalize(vD),uDetail); if(uHasBg>.5) c=texture2D(uBg,vUv).rgb*mix(.55,1.,uBloom); gl_FragColor=vec4(c,1.); }` });
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(150, 48, 32), skyMat); sky.renderOrder = -10; sky.frustumCulled = false; sky.layers.enable(REFLECT_LAYER);
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(150, 48, 32), skyMat); sky.renderOrder = 3;   /* last of the solid things: only the visible sky is shaded */ sky.frustumCulled = false; sky.layers.enable(REFLECT_LAYER);
   scene.add(sky); scene.background = null;
   const pmrem = new THREE.PMREMGenerator(renderer), envScene = new THREE.Scene(); let envRT = null;
   { const m = skyMat.clone(); m.uniforms = { ...skyU, uDetail:{ value:0 } }; envScene.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), m)); }
@@ -229,21 +231,21 @@ export function createCinema({ renderer, scene, camera, qs, lights }) {
 
   // ---------- the sea ----------
   const waterU = { uShallow:{ value:lin('#5fd6d2') }, uDeep:{ value:lin('#0d3a66') }, uHero:{ value:V3(0, 0, 0) } }; for (const k of ['uTime','uBloom','uRefl','uReflOn','uReflM','uWaves','uTop','uMid','uLow','uHor','uCloud','uSunCol','uSunDir','uStars','uAurora']) waterU[k] = U[k];
-  const water = new THREE.Mesh(new THREE.CircleGeometry(100, 96), new THREE.ShaderMaterial({ uniforms:waterU, vertexShader:`varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+  const water = new THREE.Mesh(new THREE.RingGeometry(PLAZA_R - .1, 100, 96, 1), new THREE.ShaderMaterial({ uniforms:waterU, vertexShader:`varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader:`precision highp float; varying vec3 vW; uniform sampler2D uRefl,uWaves; uniform float uReflOn,uBloom; uniform mat4 uReflM; uniform vec3 uShallow,uDeep,uHero;\n${NOISE}\n${SKY}
       void main(){ vec3 V=cameraPosition-vW; float dist=length(V); V/=dist; vec2 p=vW.xz; float r=length(p);
         vec3 n1=texture2D(uWaves,p*.055+vec2(uTime*.010,uTime*.006)).xyz*2.-1., n2=texture2D(uWaves,p*.021-vec2(uTime*.004,uTime*.007)).xyz*2.-1., n3=texture2D(uWaves,p*.16+vec2(-uTime*.021,uTime*.013)).xyz*2.-1.;
         vec2 nx=n1.xy*.55+n2.xy*.75+n3.xy*.35; float calm=1./(1.+dist*.022); vec3 N=normalize(vec3(nx.x*.20*calm,1.,nx.y*.20*calm));
-        float F=.03+.97*pow(1.-max(dot(N,V),0.),4.2); vec3 R=reflect(-V,N); R.y=abs(R.y); vec3 rc=min(skyColor(R,0.),vec3(3.));
-        if(uReflOn>.5){ vec4 q=uReflM*vec4(vW,1.); vec2 uv=q.xy/q.w+nx*vec2(.030,.055)*calm; rc=min(texture2D(uRefl,clamp(uv,.002,.998)).rgb,vec3(3.)); }
+        float F=.03+.97*pow(1.-max(dot(N,V),0.),4.2); vec3 R=reflect(-V,N); R.y=abs(R.y); vec3 rc;
+        if(uReflOn>.5){ vec4 q=uReflM*vec4(vW,1.); vec2 uv=q.xy/q.w+nx*vec2(.030,.055)*calm; rc=min(texture2D(uRefl,clamp(uv,.002,.998)).rgb,vec3(3.)); } else rc=min(skyColor(R,0.),vec3(3.));
         float shore=exp(-max(r-9.,0.)*.42), swell=.5+.5*n2.x; vec3 body=mix(uDeep,uShallow,shore*.75+.10*swell); body*=mix(.34,1.,uBloom);
-        float ca=1.-abs(texture2D(uWaves,p*.13+nx*.16+uTime*.008).a-.55)*4.; body+=uShallow*smoothstep(0.,1.,ca)*(.05+.16*shore)*mix(.35,1.,uBloom);   // light dancing through the shallows
+        if(dist<30.){ float ca=1.-abs(texture2D(uWaves,p*.13+nx*.16+uTime*.008).a-.55)*4.; body+=uShallow*smoothstep(0.,1.,ca)*(.05+.16*shore)*mix(.35,1.,uBloom)*smoothstep(30.,22.,dist); }   // light dancing through the shallows
         vec3 c=mix(body,rc,clamp(F*1.25+.16,0.,.96));
-        vec3 Hh=normalize(V+uSunDir); vec3 Ng=normalize(vec3(nx.x*.5,1.,nx.y*.5)); float sp2=texture2D(uWaves,p*.45+vec2(uTime*.03,-uTime*.02)).a; c+=min(uSunCol,vec3(12.))*pow(max(dot(Ng,Hh),0.),420.)*smoothstep(.50,.66,sp2)*smoothstep(12.,26.,dist)*.5;   // glitter path
-        float lap=r-9.03-.10*sin(uTime*.9+atan(p.y,p.x)*3.)-.35*(texture2D(uWaves,p*.11+uTime*.012).a-.55);                              // foam laps the stone
-        float fo=smoothstep(.26,.0,lap)+.45*smoothstep(.10,.0,abs(lap-.55-.2*sin(uTime*.6)))*smoothstep(.35,.62,texture2D(uWaves,p*.30).a); c=mix(c,mix(uLow,vec3(1.),.62)*mix(.6,1.05,uBloom),clamp(fo,0.,1.)*.75);
+        vec3 Hh=normalize(V+uSunDir); vec3 Ng=normalize(vec3(nx.x*.5,1.,nx.y*.5)); if(dist>12.){ float sp2=texture2D(uWaves,p*.45+vec2(uTime*.03,-uTime*.02)).a; c+=min(uSunCol,vec3(12.))*pow(max(dot(Ng,Hh),0.),420.)*smoothstep(.50,.66,sp2)*smoothstep(12.,26.,dist)*.5; }   // glitter path
+        if(r<11.5){ float lap=r-9.03-.10*sin(uTime*.9+atan(p.y,p.x)*3.)-.35*(texture2D(uWaves,p*.11+uTime*.012).a-.55);                              // foam laps the stone
+        float fo=smoothstep(.26,.0,lap)+.45*smoothstep(.10,.0,abs(lap-.55-.2*sin(uTime*.6)))*smoothstep(.35,.62,texture2D(uWaves,p*.30).a); c=mix(c,mix(uLow,vec3(1.),.62)*mix(.6,1.05,uBloom),clamp(fo,0.,1.)*.75*smoothstep(11.5,10.6,r)); }
         float fog=smoothstep(34.,96.,dist); c=mix(c,mix(uHor,uLow,.45)*.62,fog*.85); gl_FragColor=vec4(c,1.); }` }));
-  water.rotation.x = -Math.PI / 2; scene.add(water);
+  water.rotation.x = -Math.PI / 2; water.renderOrder = 2; scene.add(water);
 
   // ---------- the plaza ----------
   const dockMat = pbr(plaza, { color:'#fff', normal:1.0, env:.55 });
@@ -252,7 +254,7 @@ export function createCinema({ renderer, scene, camera, qs, lights }) {
         float wet=1.-smoothstep(.05,.30,roughnessFactor); if(uReflOn>.5){ vec4 q=uReflM*vec4(vCinePos.x,0.,vCinePos.z,1.); vec2 rip=(texture2D(uWaves,vCinePos.xz*.35+uTime*.012).xy-.5)*.010+(normal.xy-normalize(vNormal).xy)*.05*(1.-wet);
           vec3 rc=min(texture2D(uRefl,q.xy/q.w+rip).rgb,vec3(3.)); float f=.10+.90*pow(1.-max(dot(normalize(vViewPosition),normalize(vNormal)),0.),3.); outgoingLight=mix(outgoingLight,rc,wet*clamp(.30+f,0.,.88)+(1.-wet)*f*.10); } }
       #include <opaque_fragment>`); });
-  const dock = new THREE.Mesh(new THREE.CircleGeometry(PLAZA_R, 96), dockMat); dock.rotation.x = -Math.PI / 2; dock.position.y = .02; dock.receiveShadow = true; scene.add(dock);
+  const dock = new THREE.Mesh(new THREE.CircleGeometry(PLAZA_R, 96), dockMat); dock.rotation.x = -Math.PI / 2; dock.renderOrder = 1; dock.position.y = .02; dock.receiveShadow = true; scene.add(dock);
   { const m = pbr(plaster, { color:'#7a6f9c', rx:28, ry:.5, normal:.8 }); const wall = new THREE.Mesh(new THREE.CylinderGeometry(PLAZA_R, PLAZA_R + .06, .5, 96, 1, true), m); wall.position.y = -.23; scene.add(wall); }
 
   // ---------- 4. contact shade: the soft dark under anything that touches the ground ----------
@@ -367,22 +369,28 @@ export function createCinema({ renderer, scene, camera, qs, lights }) {
     U.uStars.value = mix(A.stars, B.stars, k); U.uAurora.value = mix(A.aurora, B.aurora, k);
     sun.color.lerpColors(cA.key, cB.key, k); sun.intensity = mix(A.keyI, B.keyI, k); rim.color.lerpColors(cA.rim, cB.rim, k); rim.intensity = mix(A.rimI, B.rimI, k); hemi.intensity = mix(A.hemi, B.hemi, k) * dim;
     U.uBackCol.value.copy(rim.color).lerp(U.uSunCol.value.clone().multiplyScalar(1 / Math.max(1, mix(A.sunI, B.sunI, k))), .6).multiplyScalar(mix(.75, 1.15, k)); scene.fog.color.lerpColors(cA.fog, cB.fog, k); scene.environmentIntensity = mix(.62, .72, k);
-    if (envMood < 0 || Math.abs(k - envMood) > .24 || (k >= 1 && envMood < 1)) { envMood = k; relight(); } }
+    if (envMood < 0 || Math.abs(k - envMood) > .49 || (k >= 1 && envMood < 1)) { envMood = k; relight(); } }
   function setDim(k) { dim = k; const m = mood; mood = -1; setMood(m); }   // the hush before a transformation
   scene.fog.near = 26; scene.fog.far = 95;
 
   // ---------- frame ----------
-  const prevVP = new THREE.Matrix4(), curVP = new THREE.Matrix4(), _a = V3(), _b = V3(); let frame = 0, slow = 0, seen = 0, sum = 0, first = true;
-  // Step quality down when the phone can't hold ~42 fps for two windows in a row (never up: no flip-flopping mid-play).
-  let last = 0, warm = 0; function watch() { const n = performance.now(), d = (n - last) / 1000; last = n; if (pinned || tier === 'low' || d > 1) return;   // d > 1: the tab was hidden
-    if ((warm += d) < 2.5) return; seen++; sum += d; if (sum < 1.6 || seen < 5) return; const avg = sum / seen; seen = sum = 0; slow = avg > .0235 ? slow + 1 : 0;
-    if (slow >= 2) { slow = warm = 0; tier = ORDER[ORDER.indexOf(tier) + 1]; applyTier(); try { localStorage.setItem('ll_quality', JSON.stringify({ t:tier, at:Date.now() })); } catch (e) {} console.info('[cinema] quality →', tier); } }
+  const prevVP = new THREE.Matrix4(), curVP = new THREE.Matrix4(), _a = V3(), _b = V3(); let frame = 0, seen = 0, sum = 0, first = true;
+  // Governor: start in the middle, react within about a second, try "high" once if there is room to spare.
+  let last = 0, warm = 0, good = 0, bad = 0, triedUp = tier === 'high', locked = !!pinned, before = null;
+  function setTier(t) { tier = t; seen = sum = good = bad = 0; warm = -.6; applyTier(); try { localStorage.setItem('ll_quality2', JSON.stringify({ t:tier, at:Date.now() })); } catch (e) {} console.info('[cinema] quality →', tier); }
+  function watch() { const n = performance.now(), d = (n - last) / 1000; last = n; if (locked || d > 1) return;   // d > 1: the tab was hidden
+    if ((warm += d) < 1.2) return; seen++; sum += d; if (sum < .8 || seen < 4) return; const avg = sum / seen, i = ORDER.indexOf(tier); seen = sum = 0;
+    const capped = avg > .0320 && avg < .0347;                                    // iPhone Low Power Mode holds every page at 30 fps
+    if (before && capped && before.capped) { const t = before.t; locked = true; setTier(t); return; }   // so going lower cannot help: put the quality back
+    before = null;
+    if (avg > .0195) { good = 0; if ((++bad >= 2 || avg > .028) && i < ORDER.length - 1) { before = { t:tier, capped }; triedUp = true; setTier(ORDER[i + 1]); } }
+    else { bad = 0; if (avg < .0175 && !triedUp && tier === 'mid' && ++good >= 5) { triedUp = true; setTier('high'); } } }
   function render({ dt, t, heroPos, covered = false, still = false }) {
     frame++; U.uTime.value = t; if (covered && frame % 8) return;           // a lesson fills the screen: let the phone rest
     renderer.info.reset(); if (!covered) watch(); const q = TIERS[tier]; stepParticles(Math.min(dt, .05), t);
     for (const c of movers) { const p = c.obj.position, on = c.obj.visible, k = on ? Math.max(.25, 1 - Math.max(0, p.y) * .32) : .001; _m.compose(_a.set(p.x, .034, p.z), _q.identity(), _b.set(c.size * k, 1, c.size * k)); shade.setMatrixAt(c.i, _m); } if (movers.length) shade.instanceMatrix.needsUpdate = true;
     if (beamOrigin) { beams.rotation.y = t * .32; beams.visible = beamLit > .01; for (const h of beams.children) { const a = beams.rotation.y + h.rotation.y; _a.set(Math.cos(a), 0, -Math.sin(a)); _b.copy(camera.position).sub(beamOrigin).setY(0).normalize(); h.userData.b.userData.k.value = h.userData.b.userData.base * beamLit * (1 - Math.min(1, Math.max(0, (Math.abs(_a.dot(_b)) - .55) / .35))); } }
-    for (const c of city) { c.b.rotation.z = Math.sin(t * .22 + c.i * 1.9) * .34; c.b.userData.k.value = .05 + .25 * U.uStars.value * U.uBloom.value; }
+    for (const c of city) { c.b.rotation.z = Math.sin(t * .22 + c.i * 1.9) * .34; c.b.userData.k.value = .05 + .25 * U.uStars.value * U.uBloom.value; c.b.visible = c.b.userData.k.value > .07; }
     U.uBack.value.copy(rim.position).normalize().transformDirection(camera.matrixWorldInverse); if (heroPos) waterU.uHero.value.copy(heroPos);
     camera.updateMatrixWorld(); if (frame % q.shadowEvery === 0 || first) renderer.shadowMap.needsUpdate = true; renderer.setRenderTarget(main); renderer.clear(); renderer.render(scene, camera);
     if (mirrorRT && (frame % q.every === 0 || !U.uReflOn.value)) { renderMirror(); U.uReflOn.value = 1; }   // drawn after the main view, used by the next one: the shadow map is always ready

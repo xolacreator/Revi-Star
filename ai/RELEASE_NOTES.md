@@ -1,6 +1,10 @@
 # RELEASE NOTES — Harmony Harbor (Reventure)
 _Player-facing summary per deployed version. Live channel: GitHub Pages._
 
+## v101 — Smoother harbor (2026-12-28)
+- The same new look, drawn with far less work, so walking feels smoother.
+- The game finds the right quality for each phone within a few seconds.
+
 ## v100 — The harbor comes alive ✨ (2026-12-26)
 - The whole harbor is redrawn: real stone paving, brick buildings, shingle
   roofs, leafy blossom trees, and a sea that mirrors the town.
