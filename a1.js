@@ -91,6 +91,9 @@ const VO_LINES={
   "Tap this one next!":'fb_blend_hint', "Start with the first sound!":'fb_first_sound',
   "See you tomorrow!":'nav_see_tomorrow', "Great job today, Star Hunter!":'reward_great_job',
   "*happy twinkle!* 🦊💛":'twinkle_happy',
+  "Pop every bubble that says…":'g_pop', "Which picture starts with…":'g_hunt', "Squish the sounds together! What word is it?":'g_riddle', "Let's build the word…":'g_train',
+  "What sound do you hear at the end of…":'g_last', "What sound is in the middle of…":'g_mid', "Find the little letter that says…":'g_case', "Which letters start the word…":'g_dig',
+  "This one! Let's tap it together!":'xtra_thisone', "Seven stars! You're on fire!":'cel_7', "Halfway there, superstar!":'cel_14',
   "Hi! I'm Rumi! Welcome to Reventure! Let me show you how to play.":'tut_1',
   "Tap the ground, or hold and drag, to walk around our magical harbor.":'tut_2',
   "Find a friend, then read and play games with me to fill the world with light!":'tut_3',
@@ -121,6 +124,8 @@ const hasClip=(t,char)=>{ const id=clipIdFor(t); return !!(id&&(VO_HAVE[id+'__'+
 let sayRun=0;
 function sayAll(list,{char='narrator',gap=130,then=null,on=null}={}){ const run=++sayRun, L=list.filter(t=>t&&hasClip(t,char));
   const step=i=>{ if(run!==sayRun||(i&&curClip)) return; if(i>=L.length){ if(then) then(); return; } if(on) on(i); say(L[i],{char,then:()=>setTimeout(()=>step(i+1),gap)}); }; step(0); }
+// A character's own line, by clip id. Silent (and harmless) until that clip exists.
+const line=(id,char,then)=>{ if(audioOn&&(VO_HAVE[id]||VO_HAVE[id+'__'+char])){ sayRun++; say('',{id,char,then}); return true; } if(then) then(); return false; };
 // ---- Looping background music (assets/music/theme.mp3) — gapless Web Audio loop, quiet, ducks under voices ----
 let bgmGain=null, bgmSrc=null, bgmBuf=null, bgmBase=0.09, bgmReady=false, unduckT=null;
 function findLoopRegion(buf){ // trim near-silent edges so the loop is tight (no perceived gap)
@@ -581,11 +586,11 @@ let buildingPending=null; // {g,act} — the building we're walking to
 function doorPoint(g){ const p=g.position.clone(); const dir=p.clone().negate().setY(0).normalize(); return p.add(dir.multiplyScalar(2.0)); }
 function enterBuildingWalk(b){ if(!controlEnabled) return; const d=doorPoint(b.g); target.copy(d); target.y=0; setMarker(d); buildingPending=b;
   burst(new THREE.Vector3(b.g.position.x,1.4,b.g.position.z),'#FFD24D',8); haptic(8); }
-function openShop(){ buildingPending=null; controlEnabled=false; setMarker(null); SFX.bell(); wipe(()=>{ renderShop(); show('shop'); showBack(closeShop); }); SESS.shops++; log('shop_open',{stars:state.avatar.stars}); }
+function openShop(){ buildingPending=null; controlEnabled=false; setMarker(null); SFX.bell(); wipe(()=>{ renderShop(); show('shop'); showBack(closeShop); setTimeout(()=>line('shop_welcome','twinkle'),450); }); SESS.shops++; log('shop_open',{stars:state.avatar.stars}); }
 window.__openShop=()=>openShop(); // test hooks
-function closeShop(){ wipe(()=>{ hide('shop'); hideBack(); controlEnabled=true; }); }
+function closeShop(){ line('shop_bye','twinkle'); wipe(()=>{ hide('shop'); hideBack(); controlEnabled=true; }); }
 function spendStars(n,btn){ if(state.avatar.stars<n){ if(btn){ btn.classList.remove('deny'); void btn.offsetWidth; btn.classList.add('deny'); }
-    const tip=$('shop-tip'); if(tip) tip.textContent='Read and collect to earn more ⭐!'; SFX.deny(); return false; }
+    const tip=$('shop-tip'); if(tip) tip.textContent='Read and collect to earn more ⭐!'; SFX.deny(); setTimeout(()=>line('shop_deny','twinkle'),250); return false; }
   state.avatar.stars-=n; earnStars(0); const ss=$('shop-stars'); if(ss) ss.textContent=state.avatar.stars; return true; }
 function applyTrail(color){ state.avatar.color=color; applyAvatar(); }
 let balloonsBuilt=false, twBow=null;
@@ -612,14 +617,14 @@ function renderShop(tryId){ const ss=$('shop-stars'); if(ss) ss.textContent=stat
     card.innerHTML=`<div class="si-ico">${it.emoji}</div><b>${it.name}</b>`;
     const b=document.createElement('button'); b.className='si-buy'+(owned&&!it.instant?' owned':'')+(eq?' eq':'')+(!owned&&!afford?' short':''); b.textContent=owned&&!it.instant?'✓':price;
     b.setAttribute('aria-label',it.name+(locked?' is a gift for day '+it.gift:owned?(eq?' on':' owned'):' costs '+it.price+' stars'));
-    const act=()=>{ if(locked){ SFX.deny(); return; }
+    const act=()=>{ if(locked){ SFX.deny(); line('shop_item_'+it.id,'twinkle'); return; }
       if(it.instant){ if(spendStars(it.price,b)){ fireworksShow(); log('shop_buy',{id:it.id}); } return; }
-      if(owned){ if(it.trail){ state.shop.trail=it.id; applyTrail(it.trail); } else if(it.wear){ wear[it.wear]=eq?null:it.id; SFX.leaf(); } save(); renderShop(); return; } // tap again to take it off
+      if(owned){ if(it.trail){ state.shop.trail=it.id; applyTrail(it.trail); } else if(it.wear){ wear[it.wear]=eq?null:it.id; SFX.leaf(); if(!eq) line('shop_equip','twinkle'); } save(); renderShop(); return; } // tap again to take it off
       if(spendStars(it.price,b)){ state.shop.owned.push(it.id); if(it.trail){ state.shop.trail=it.id; applyTrail(it.trail); } if(it.wear) wear[it.wear]=it.id;
         if(it.id==='balloons') buildBalloons(); if(it.id==='bow') buildTwinkleBow();
-        save(); SFX.fanfare(); confetti(); renderShop(); sparkleAt($('shop-mirror'),16); log('shop_buy',{id:it.id}); } };
+        save(); SFX.fanfare(); confetti(); renderShop(); sparkleAt($('shop-mirror'),16); setTimeout(()=>line(Math.random()<.5?'shop_thanks1':'shop_thanks2','twinkle'),500); log('shop_buy',{id:it.id}); } };
     b.onclick=e=>{ e.stopPropagation(); act(); };
-    card.onclick=()=>{ if(owned||it.instant){ act(); return; } SFX.leaf(); if(it.wear){ document.querySelectorAll('.shop-item.trying').forEach(c=>c.classList.remove('trying')); card.classList.add('trying'); mirror(it.id); } else { card.classList.remove('trying'); void card.offsetWidth; card.classList.add('trying'); } }; // the card tries it on, the gold button buys
+    card.onclick=()=>{ if(owned||it.instant){ act(); return; } SFX.leaf(); line(it.trail?'shop_item_trail':'shop_item_'+it.id,'twinkle'); if(it.wear){ document.querySelectorAll('.shop-item.trying').forEach(c=>c.classList.remove('trying')); card.classList.add('trying'); mirror(it.id); } else { card.classList.remove('trying'); void card.offsetWidth; card.classList.add('trying'); } }; // the card tries it on, the gold button buys
     card.appendChild(b); host.appendChild(card); }); host.scrollTop=top; }
 // ---------------- Building purposes: Library practice, Academy sound wall, Music Hall dance party ----------------
 function startPractice(){ buildingPending=null; controlEnabled=false; setMarker(null); // Rumi's Library: a 5-question practice visit — extra stars, no pressure
@@ -633,10 +638,10 @@ function openSoundWall(){ buildingPending=null; controlEnabled=false; setMarker(
   const L18=LETTERBANK.filter(L=>hasClip(L[1])), awake=new Set(); host.innerHTML=''; const bar=$('sw-bar'); const fill=()=>{ if(bar) bar.style.width=(awake.size/L18.length*100)+'%'; }; fill();
   L18.forEach((L,i)=>{ const b=document.createElement('button'); b.className='flower'; b.style.setProperty('--h',(i*47)%360); b.style.setProperty('--d',(-i*.31)+'s'); b.innerHTML=`<i></i><span>${L[0]}</span><em>${L[3]}</em>`; b.setAttribute('aria-label',L[0]); let tm=0;
     b.onclick=()=>{ sayAll([L[1],L[2]]); b.classList.add('awake','show'); clearTimeout(tm); tm=setTimeout(()=>b.classList.remove('show'),1700); sparkleAt(b,5); haptic(6);
-      if(!awake.has(L[0])){ awake.add(L[0]); fill(); if(awake.size===L18.length){ const first=state.gardenDay!==todayKey(); state.gardenDay=todayKey(); setTimeout(()=>{ confetti(); SFX.fanfare(); host.classList.add('party'); setTimeout(()=>host.classList.remove('party'),3200); if(first){ earnStars(5); flyStars(b,5); } sayAll(["Amazing!"],{char:'mira'}); },1500); log('garden_full',{first}); } } };
+      if(!awake.has(L[0])){ awake.add(L[0]); fill(); if(awake.size===L18.length){ const first=state.gardenDay!==todayKey(); state.gardenDay=todayKey(); setTimeout(()=>{ confetti(); SFX.fanfare(); host.classList.add('party'); setTimeout(()=>host.classList.remove('party'),3200); if(first){ earnStars(5); flyStars(b,5); } if(!line('w_done','mira')) sayAll(["Amazing!"],{char:'mira'}); },1500); log('garden_full',{first}); } } };
     host.appendChild(b); });
   const closeSW=()=>{ hush(); wipe(()=>{ hide('soundwall'); hideBack(); controlEnabled=true; }); };
-  wipe(()=>{ show('soundwall'); showBack(closeSW); }); log('soundwall_open',{}); const c=$('sw-close'); if(c) c.onclick=closeSW; }
+  wipe(()=>{ show('soundwall'); showBack(closeSW); setTimeout(()=>line('w_hello','mira'),450); }); log('soundwall_open',{}); const c=$('sw-close'); if(c) c.onclick=closeSW; }
 const todayKey=()=>new Date().toDateString();
 // Zoey's Music Hall: she plays a little tune on the lights, you play it back. Longer each time, never a game over.
 const DANCE_NOTES=[523,659,784,1046]; let danceRun=0;
@@ -647,13 +652,13 @@ function danceParty(){ buildingPending=null; if(!controlEnabled) return; control
   const showTune=()=>{ if(!alive()) return; open=false; at=0; marks(); box.classList.add('watch'); if(zoey) playNpc(zoey,'dance'); seq.forEach((n,i)=>setTimeout(()=>{ if(alive()) light(n); },550+i*560)); setTimeout(()=>{ if(!alive()) return; open=true; box.classList.remove('watch'); if(round===1||slips>1) pads[seq[0]].classList.add('next'); },650+seq.length*560); };
   const nextRound=()=>{ if(!alive()) return; round++; slips=0; if(round>4){ finish(true); return; } while(seq.length<round+1){ let n=(Math.random()*4)|0; if(n===seq[seq.length-1]&&seq.length<4) n=(n+1+((Math.random()*3)|0))%4; seq.push(n); } showTune(); };
   pads.forEach((p,i)=>{ p.onclick=()=>{ if(!open||!alive()) return; pads.forEach(q=>q.classList.remove('next')); light(i,220); haptic(8); sparkleAt(p,4);
-    if(i!==seq[at]){ open=false; slips++; setTimeout(showTune,700); return; } at++; marks(); burst(new THREE.Vector3(avatar.position.x,1.6,avatar.position.z),['#ff5fa8','#ffd24d','#5fd0ff','#7ef0c0'][i],7);
+    if(i!==seq[at]){ open=false; slips++; setTimeout(()=>{ if(alive()) line('d_again','zoey',showTune); },500); return; } at++; marks(); burst(new THREE.Vector3(avatar.position.x,1.6,avatar.position.z),['#ff5fa8','#ffd24d','#5fd0ff','#7ef0c0'][i],7);
     if(at===seq.length){ open=false; heroEmote('cheer',900); twinkleCheer(900); SFX.combo(); setTimeout(nextRound,1250); } else if(slips>1) pads[seq[at]].classList.add('next'); }; });
   function finish(won){ if(!alive()) return; danceRun++; hide('dance'); hideBack(); pads.forEach(q=>q.classList.remove('next','lit')); if(!won){ spotOn=0; controlEnabled=true; return; }
-    const first=state.danceDay!==todayKey(); state.danceDay=todayKey(); earnStars(first?5:1); confetti(); SFX.fanfare(); log('dance_won',{first}); // everyone dances the tune you learned
+    const first=state.danceDay!==todayKey(); state.danceDay=todayKey(); earnStars(first?5:1); confetti(); SFX.fanfare(); setTimeout(()=>line('d_win','zoey'),500); log('dance_won',{first}); // everyone dances the tune you learned
     if(rumiActions.dance){ playRumi('dance'); rumiWaveUntil=performance.now()+5200; } for(const n of npcs){ if(n.actions.dance){ playNpc(n,'dance'); n.waveUntil=performance.now()+5200; } }
     heroEmote('dance',5200); twinkleSpin(5000); setTimeout(()=>magicBurst(hallHouse.position.clone().add(new THREE.Vector3(0,2.5,0)),30,'#FF8FCF'),600); setTimeout(()=>{ spotOn=0; controlEnabled=true; },5400); }
-  setTimeout(nextRound,900); }
+  setTimeout(()=>{ if(alive()) line('d_watch','zoey',nextRound); },600); }
 window.__bonus=k=>{ controlEnabled=true; if(k==='wall') openSoundWall(); else danceParty(); }; window.__closet=closet; window.__wear=w=>{ state.shop.wear=w; dressHero(); }; // test hooks
 // Tapping Rumi in the world → she waves and offers a friendly tip (interactive guide).
 const RUMI_TIPS=["Tap the ground to explore — or hold and drag to walk with me!","Look for the glowing star and listen for its sound!","You're doing amazing. Sound it out nice and slow.","Tap Twinkle to say hello!","Every sound you learn makes you shine brighter!"];
@@ -874,14 +879,14 @@ const vFamily=r=>`Which word ends with ${r}?`;
 const vDigraph=D=>`Which two letters say ${D[1]}, like ${D[2]}?`;
 const vSyll=w=>`How many parts do you hear in ${w}?`;
 function pick2(list,not,salt){ const out=[]; for(let k=0;k<list.length&&out.length<2;k++){ const c=list[(salt+k*3)%list.length]; if(c!==not&&!out.includes(c)) out.push(c); } return out; }
-function itMiddle(W,salt){ const w=W[0], v=PH[w[1]]||w[1]; const d=pick2(VOWELS.map(x=>x[1]),v,salt);
-  return {template:'choose',skillId:'phon.vowel.medial',pic:W[1],prompt:`What sound is in the middle of  ${w}?`,say:vMiddle(w),
-    options:shuffleSeed([{t:v,say:v},{t:d[0],say:d[0]},{t:d[1],say:d[1]}],salt),answer:v}; }
+function itMiddle(W,salt){ const w=W[0], v=w[1]; const d=pick2(VOWELS.map(x=>x[0].toLowerCase()),v,salt);
+  return {template:'choose',lead:'What sound is in the middle of…',tail:[w],skillId:'phon.vowel.medial',pic:W[1],prompt:`What sound is in the middle of  ${w}?`,say:vMiddle(w),
+    options:shuffleSeed([v,...d].map(x=>({t:x,say:PH[x]})),salt),answer:v}; }
 function itFamily(F){ return {template:'choose',skillId:'read.wordfamily',pic:F[1],prompt:`Which word ends with  -${F[0]}?`,say:vFamily(F[0]),
     options:shuffleSeed([{t:F[2],say:F[2]},{t:F[3],say:F[3]},{t:F[4],say:F[4]}],F[0].length),answer:F[2]}; }
-function itDigraph(D,salt){ const d=pick2(DIGRAPHBANK.map(x=>x[0]),D[0],salt);
-  return {template:'choose',skillId:'phon.digraph',pic:D[3],prompt:`Which two letters say  ${D[1]}?`,say:vDigraph(D),
-    options:shuffleSeed([{t:D[0],say:D[1]},{t:d[0],say:d[0]},{t:d[1],say:d[1]}],salt),answer:D[0]}; }
+function itDigraph(D,salt){ const o=DIGRAPHBANK.filter(x=>x[0]!==D[0]), d=[o[salt%o.length],o[(salt+1)%o.length]]; // tapping "ch" says "chick": the sound inside a word the child knows
+  return {template:'choose',lead:'Which letters start the word…',tail:[D[2]],skillId:'phon.digraph',pic:D[3],prompt:`Which letters start  “${D[2]}”?`,say:vDigraph(D),
+    options:shuffleSeed([D,...d].map(x=>({t:x[0],say:x[2]})),salt),answer:D[0]}; }
 function itSyll(S){ const n=String(S[2]);
   return {template:'choose',skillId:'phon.syllable',pic:S[1],prompt:`How many parts in  ${S[0]}?`,say:vSyll(S[0]),
     options:[{t:'1',say:'1'},{t:'2',say:'2'},{t:'3',say:'3'}],answer:n}; }
@@ -899,7 +904,7 @@ function shuffleSeed(arr,seed){ const a=arr.slice(); for(let i=a.length-1;i>0;i-
   CVCWORDS.forEach(W=>{ VO_LINES[vMiddle(W[0])]='q_mid_'+W[0]; });
   VOWELS.forEach(v=>{ VO_LINES[v[1]]=phId(v[1]); });
   FAMILYBANK.forEach(F=>{ VO_LINES[vFamily(F[0])]='q_fam_'+F[0]; [F[2],F[3],F[4]].forEach(w=>{ if(!VO_LINES[w]) VO_LINES[w]='word_'+w; }); });
-  DIGRAPHBANK.forEach(D=>{ VO_LINES[vDigraph(D)]='q_dig_'+D[0]; VO_LINES[D[1]]='dg_'+D[0]; });
+  DIGRAPHBANK.forEach(D=>{ VO_LINES[vDigraph(D)]='q_dig_'+D[0]; VO_LINES[D[2]]='word_'+D[2]; });
   SYLLBANK.forEach(S=>{ VO_LINES[vSyll(S[0])]='q_syl_'+S[0]; VO_LINES[S[0]]='word_'+S[0]; });
   ['1','2','3'].forEach(n=>{ VO_LINES[n]='num_'+n; });
   SIGHTWORDS.forEach(W=>{ VO_LINES[vSight(W[0])]='q_sight_'+W[0]; W.forEach(w=>{ if(!VO_LINES[w]) VO_LINES[w]='word_'+w; }); });
@@ -912,25 +917,25 @@ function itTrace(TL){ return {template:'trace',snd:TL[1],skillId:'phon.letter.fo
 function itSound(L,salt){ const d=distractors2(L,salt); return {template:'soundMatch',skillId:'phon.letter.sound',pic:L[3],prompt:`Which letter says  ${L[1]}…  like  ${L[2]}?`,say:vSound(L),options:[{t:L[0],say:L[1]},{t:d[0][0],say:d[0][1]},{t:d[1][0],say:d[1][1]}],answer:L[0]}; }
 function itFirst(F,salt){ const d=distractors2(F,salt); return {template:'firstSound',skillId:'phon.onset',pic:F[3],prompt:`What sound does  “${F[2]}”  start with?`,say:vFirst(F),options:[{t:F[0],say:F[1]},{t:d[0][0],say:d[0][1]},{t:d[1][0],say:d[1][1]}],answer:F[0]}; }
 function itWord(S){ return {template:'wordPicture',skillId:'read.sightword',pic:S[1],prompt:`Which word says  “${S[0]}”?`,say:vWord(S[0]),options:[{t:S[0],say:S[0]},{t:S[2],say:S[2]},{t:S[3],say:S[3]}],answer:S[0]}; }
-function itBlend(W,mix){ return {template:'blend',mix:!!mix,skillId:'phon.cvc.blend',pic:W[1],word:W[0],say:vBlend(W[0]),prompt:'Tap the sounds in order to read it!',sounds:W[0].split('').map(ch=>({t:ch,say:PH[ch]||ch}))}; }
+function itBlend(W,mix){ return {template:'blend',mix:!!mix,...(mix||CVCWORDS.indexOf(W)>20?{lead:"Let's build the word…",tail:[W[0]]}:{}),skillId:'phon.cvc.blend',pic:W[1],word:W[0],say:vBlend(W[0]),prompt:'Tap the sounds in order to read it!',sounds:W[0].split('').map(ch=>({t:ch,say:PH[ch]||ch}))}; }
 function itRhyme(R){ return {template:'rhyme',skillId:'phon.rhyme',pic:R[1],prompt:`What rhymes with  “${R[0]}”?`,say:vRhyme(R[0]),options:[{t:R[2],say:R[2]},{t:R[3],say:R[3]},{t:R[4],say:R[4]}],answer:R[2]}; }
-function itCase(L,salt){ const low=L[0].toLowerCase(), d=distractors2(L,salt); return {template:'caseMatch',skillId:'read.letter.case',pic:L[0],prompt:`Find the little  ${low}  for  ${L[0]}!`,say:vCase(L),options:[{t:low,say:L[1]},{t:d[0][0].toLowerCase(),say:d[0][1]},{t:d[1][0].toLowerCase(),say:d[1][1]}],answer:low}; }
+function itCase(L,salt){ const low=L[0].toLowerCase(), d=distractors2(L,salt); return {template:'caseMatch',lead:'Find the little letter that says…',tail:[L[1]],skillId:'read.letter.case',pic:L[0],prompt:`Find the little  ${low}  for  ${L[0]}!`,say:vCase(L),options:[{t:low,say:L[1]},{t:d[0][0].toLowerCase(),say:d[0][1]},{t:d[1][0].toLowerCase(),say:d[1][1]}],answer:low}; }
 function itLast(W,salt){ const last=W[0].slice(-1).toUpperCase(), ans=LETTERBANK.find(e=>e[0]===last)||[last,PH[W[0].slice(-1)]||last], d=distractors2(ans,salt);
-  return {template:'lastSound',skillId:'phon.coda',pic:W[1],prompt:`What sound does  “${W[0]}”  end with?`,say:vLast(W),options:[{t:ans[0],say:ans[1]},{t:d[0][0],say:d[0][1]},{t:d[1][0],say:d[1][1]}],answer:ans[0]}; }
+  return {template:'lastSound',lead:'What sound do you hear at the end of…',tail:[W[0]],skillId:'phon.coda',pic:W[1],prompt:`What sound does  “${W[0]}”  end with?`,say:vLast(W),options:[{t:ans[0],say:ans[1]},{t:d[0][0],say:d[0][1]},{t:d[1][0],say:d[1][1]}],answer:ans[0]}; }
 function itSight(W){ return {template:'sightRec',skillId:'read.sightword.hf',pic:'📖',prompt:`Tap the word —  ${W[0]}`,say:vSight(W[0]),options:[{t:W[0],say:W[0]},{t:W[1],say:W[1]},{t:W[2],say:W[2]}],answer:W[0]}; }
 // New activity shapes built entirely from clips we already have.
-const PICWORDS=[['cat','🐱'],['sun','☀️'],['dog','🐶'],['pig','🐷'],['hen','🐔'],['bed','🛏️'],['bug','🐛'],['map','🗺️'],['cup','☕'],['box','📦'],['van','🚐'],['web','🕸️'],['fox','🦊'],['hat','🎩'],['bus','🚌'],['log','🪵']]; // only pictures a five-year-old names the same way
+const PICWORDS=[['cat','🐱'],['sun','☀️'],['dog','🐶'],['pig','🐷'],['hen','🐔'],['bed','🛏️'],['bug','🐛'],['map','🗺️'],['cup','☕'],['box','📦'],['van','🚐'],['web','🕸️'],['fox','🦊'],['hat','🎩'],['bus','🚌'],['log','🪵'],['bat','🦇'],['nut','🥜'],['pen','🖊️']]; // only pictures a five-year-old names the same way
 PICWORDS.forEach(W=>{ if(!VO_LINES[W[0]]) VO_LINES[W[0]]='word_'+W[0]; });
 const onsetOf=w=>w[0]==='k'?'c':w[0];
 function otherPics(w,salt,ok){ const out=[],L=PICWORDS.length; for(let k=0;k<L&&out.length<2;k++){ const c=PICWORDS[((salt+k*5)%L+L)%L]; if(c[0]!==w&&ok(c[0])&&!out.some(o=>o[0]===c[0])) out.push(c); } return out; }
 const picOpt=W=>({t:W[1],say:W[0],pic:true});
-function itPop(L,salt){ const d=distractors2(L,salt); return {template:'pop',skillId:'phon.letter.sound',pic:L[3],prompt:`Pop every  ${L[0]}  bubble!`,say:vSound(L),snd:L[1],
+function itPop(L,salt){ const d=distractors2(L,salt); return {template:'pop',lead:'Pop every bubble that says…',tail:[L[1]],skillId:'phon.letter.sound',pic:L[3],prompt:`Pop every  ${L[0]}  bubble!`,say:vSound(L),snd:L[1],
   bubbles:shuffleSeed([L,L,L,d[0],d[0],d[1]].map(e=>({t:e[0],say:e[1]})),salt),answer:L[0]}; } // three to find: fluency, not guessing
 function itHunt(W,salt){ const o=onsetOf(W[0]), LB=LETTERBANK.find(e=>e[0].toLowerCase()===W[0][0]), d=otherPics(W[0],salt,w=>onsetOf(w)!==o);
-  return {template:'hunt',skillId:'phon.onset',pic:LB[0],letterPic:true,prompt:'What starts with this sound?',say:'hunt '+W[0],seq:[LB[1],LB[1]],options:[W,...d].map(picOpt),answer:W[1]}; }
+  return {template:'hunt',lead:'Which picture starts with…',skillId:'phon.onset',pic:LB[0],letterPic:true,prompt:'What starts with this sound?',say:'hunt '+W[0],seq:[LB[1],LB[1]],options:[W,...d].map(picOpt),answer:W[1]}; }
 function itRiddle(W,salt,hard){ const snd=W[0].split('').map(ch=>PH[ch]), near=PICWORDS.filter(c=>c[0]!==W[0]&&c[0][0]===W[0][0]); let d=otherPics(W[0],salt,()=>true);
   if(hard&&near.length){ const n=near[salt%near.length]; d=[n,...d.filter(x=>x[0]!==n[0])].slice(0,2); } // later on, one picture shares the first sound
-  return {template:'riddle',skillId:'phon.oral.blend',pic:'👂',word:W[0],prompt:'Squish the sounds! What is it?',say:'riddle '+W[0],seq:snd,tiles:W[0].split(''),options:[W,...d].map(picOpt),answer:W[1]}; }
+  return {template:'riddle',lead:'Squish the sounds together! What word is it?',skillId:'phon.oral.blend',pic:'👂',word:W[0],prompt:'Squish the sounds! What is it?',say:'riddle '+W[0],seq:snd,tiles:W[0].split(''),options:[W,...d].map(picOpt),answer:W[1]}; }
 function allocCounts(weights,N){ const ks=Object.keys(weights), raw=ks.map(k=>weights[k]*N), counts=raw.map(x=>Math.floor(x));
   let rem=N-counts.reduce((a,b)=>a+b,0); const fr=raw.map((x,idx)=>[idx,x-Math.floor(x)]).sort((a,b)=>b[1]-a[1]);
   for(let j=0;j<rem;j++) counts[fr[j%fr.length][0]]++; const o={}; ks.forEach((k,idx)=>o[k]=counts[idx]); return o; }
@@ -953,7 +958,8 @@ function genActivities(day,N){ const i=day, t=Math.min(1,Math.max(0,(i-1)/16)), 
   // Plan ONLY with activities that can be spoken today (new clips unlock more by themselves; ?allskills=1 shows everything).
   // Before v103 unvoiced kinds were planned first and dropped later, so ~80% of a lesson became one repeated question.
   const filterOn=Object.keys(VO_HAVE).length>=10&&QS.get('allskills')!=='1', can=x=>{ const id=clipIdFor(x); return !!(id&&VO_HAVE[id]); };
-  const V=arr=>filterOn?arr.filter(a=>a.seq?a.seq.every(can)&&can(a.word||a.seq[0]):can(a.say)):arr;
+  const asks=a=>(a.lead&&can(a.lead)&&(a.tail||a.seq).every(can))||(a.seq?a.seq.every(can):can(a.say)), answers=a=>(a.options||a.bubbles||a.sounds||[]).every(o=>can(o.say))&&(!a.word||can(a.word));
+  const V=arr=>filterOn?arr.filter(a=>asks(a)&&answers(a)):arr; // the question AND everything a child can tap must speak
   const pools={ pop:LETTERBANK.map((x,k)=>itPop(x,i*3+k*5+2)), trace:TRBANK.map(itTrace), word:SIGHTBANK.map(itWord), sound:LETTERBANK.map((x,k)=>itSound(x,i*3+k*5+1)), hunt:PICWORDS.map((x,k)=>itHunt(x,i*5+k*3+1)),
     first:LETTERBANK.map((x,k)=>itFirst(x,i*5+k*7+3)), riddle:PICWORDS.map((x,k)=>itRiddle(x,i*4+k*3+2,t>.3)), middle:CVCWORDS.map((x,k)=>itMiddle(x,i*3+k*4+2)), last:LASTWORDS.map((x,k)=>itLast(x,i*6+k*5+4)),
     family:FAMILYBANK.map(itFamily), rhyme:RHYMEBANK.map(itRhyme), case:LETTERBANK.map((x,k)=>itCase(x,i*4+k*5+2)), syll:SYLLBANK.map(itSyll), sight:SIGHTWORDS.map(itSight), digraph:DIGRAPHBANK.map((x,k)=>itDigraph(x,i*2+k*5+1)), blend:CVCWORDS.map(x=>itBlend(x,t>.1)) };
@@ -1022,7 +1028,7 @@ function flyStars(fromEl,count=3){ const bar=$('ch-lights'); if(!bar) return;
 // P1c: mid-set celebrations every 7th correct — the run gets beats instead of a flatline
 function midSetBeat(){ const done=curIdx; if(done>0 && done%7===0) log('lesson_pace',{idx:done,hints:SESS.hints});
   if(done>0 && done%7===0 && done<curList.length){ confetti(); SFX.combo();
-  const msgs={7:"Seven stars! You're on fire!",14:"Halfway superstar!"}; const m=msgs[done]||"Wow, look at all those stars!";
+  const msgs={7:"Seven stars! You're on fire!",14:"Halfway there, superstar!"}; const m=msgs[done]||"Wow, look at all those stars!";
   coach('cheer',m); if(audioOn) say(m,{char:coachChar}); return true; } return false; }
 let mistakes=0, blendProgress=0, itemStart=0, itemHints=0, itemModeled=false;
 // ---- On-screen learning coach: a friendly face + line that reacts while the child works ----
@@ -1057,8 +1063,8 @@ setCoachChar('rumi'); // week-1 default; startDay() switches the guide per week
 // Each kind of question is its own little toy: lanterns, balloons, books, bubbles, picture cards, a train.
 const PLAYSET={soundMatch:'lantern',firstSound:'balloon',wordPicture:'book',sightRec:'book',rhyme:'book',pop:'pop',hunt:'cards',riddle:'cards',blend:'train',trace:'trace',caseMatch:'balloon',lastSound:'balloon'};
 let seqLight=null, lessonRun=0;
-const promptLines=a=>a.seq||[a.say];
-function sayItem(a){ if(a.seq){ sayAll(a.seq,{gap:a.template==='riddle'?230:260,on:i=>{ if(seqLight) seqLight(i); }}); } else if(audioOn){ sayRun++; say(a.say,{char:coachChar}); } }
+const opener=a=>a.lead&&hasClip(a.lead)&&(a.tail||a.seq).every(t=>hasClip(t)), promptLines=a=>opener(a)?[a.lead,...(a.tail||a.seq)]:a.seq||[a.say];
+function sayItem(a){ const L=promptLines(a), k=opener(a)?1:0; sayAll(L,{char:coachChar,gap:a.template==='riddle'?230:a.seq?260:90,on:i=>{ if(seqLight&&i>=k) seqLight(i-k); }}); }
 // The friend in the corner starts gray and gets their colours back, answer by answer.
 let friendPics=null;
 function portraitOf(group,look){ const w=192, sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(30,1,.1,30), rt=new THREE.WebGLRenderTarget(w,w,{samples:4}); const keep={p:group.parent,pos:group.position.clone(),rot:group.rotation.clone(),sc:group.scale.clone(),v:group.visible}, old=renderer.getRenderTarget(), col=renderer.getClearColor(new THREE.Color()), al=renderer.getClearAlpha();
@@ -1068,7 +1074,7 @@ function portraitOf(group,look){ const w=192, sc=new THREE.Scene(), cam=new THRE
 // First time a new toy appears, a hand shows what to do. Nobody should need to read the instructions.
 function showHow(a){ if(!['pop','hunt','riddle','blend'].includes(a.template)) return; const seen=state.seenPlay||(state.seenPlay={}); if(seen[a.template]) return; seen[a.template]=1; const run=lessonRun, at=curIdx, host=$('ch-options');
   setTimeout(()=>{ if(run!==lessonRun||at!==curIdx||lessonExited||mistakes||host.querySelector('.correct,.popped,.gone')) return; const el=a.template==='blend'?[...host.querySelectorAll('[data-idx]')].find(b=>b.textContent===a.sounds[0].t):host.querySelector('[data-ok]'); if(!el) return; itemHints++;
-    const r=el.getBoundingClientRect(), o=$('challenge').getBoundingClientRect(), h=document.createElement('div'); h.className='hand'; h.textContent='👆'; h.style.left=(r.left-o.left+r.width*.42)+'px'; h.style.top=(r.top-o.top+$('challenge').scrollTop+r.height*.5)+'px'; $('challenge').appendChild(h); setTimeout(()=>h.remove(),3000); },a.template==='riddle'?3600:2600); }
+    const r=el.getBoundingClientRect(), o=$('challenge').getBoundingClientRect(), h=document.createElement('div'); h.className='hand'; h.textContent='👆'; h.style.left=(r.left-o.left+r.width*.42)+'px'; h.style.top=(r.top-o.top+$('challenge').scrollTop+r.height*.5)+'px'; $('challenge').appendChild(h); setTimeout(()=>h.remove(),3000); },a.template==='riddle'?6200:4200); }
 function showFriend(){ const el=$('ch-friend'); if(!el) return; if(!friendPics){ try{ friendPics={sad:portraitOf(gloomling,{y:.78,d:3.9}),glad:portraitOf(twinkle,{y:.80,d:4.0})}; }catch(e){ friendPics={}; } }
   if(!friendPics.sad||curPractice){ el.classList.add('hidden'); return; } const k=curIdx/Math.max(1,curList.length), done=curIdx>=curList.length, src=done?friendPics.glad:friendPics.sad; el.classList.remove('hidden'); if(el.dataset.k!==String(done)){ el.src=src; el.dataset.k=String(done); }
   el.style.filter=`saturate(${(.05+k*1.5).toFixed(2)}) brightness(${(.85+k*.35).toFixed(2)}) drop-shadow(0 0 ${(k*16)|0}px rgba(255,214,120,.8))`; if(curIdx) reEnter(el); }
@@ -1150,7 +1156,7 @@ function hintActivity(a){ itemHints++; log('hint_used',{skillId:a.skillId}); coa
   const w=btns.find(b=>!b.dataset.ok&&!b.classList.contains('dim')); if(w) w.classList.add('dim'); glowNext(); sayItem(a); }
 function wrong(a,btn,heard){ mistakes++; starStreak=0; dayMistakes++; itemHints++; btn.classList.add('dim'); btn.classList.remove('wrongshake'); void btn.offsetWidth; btn.classList.add('wrongshake'); coach('think',"Almost! Let's try again.");
   const r=$('ch-options').querySelector('[data-ok]'), show=mistakes>=2&&r; if(show){ itemModeled=true; r.classList.add('glowhint'); } // second miss: show it and say it together
-  sayAll([heard,"Almost! Listen again.",...(show?[r._say]:promptLines(a))],{char:coachChar}); }
+  sayAll([heard,"Almost! Listen again.",...(show?["This one! Let's tap it together!",r._say]:promptLines(a))],{char:coachChar}); }
 function correct(a,btn,heard=[],on=null){ btn.classList.remove('glowhint'); btn.classList.add('correct'); chime('good'); burst(lighthouse.position,'#FFE9A8',10); twCheerUntil=performance.now()+900; heroEmote('cheer',900); // Twinkle + hero cheer learning success
   sparkleAt(btn,12); coachHop(); starStreak++; earnStars(1); flyStars(btn,3); // stars visibly fly to the progress bar — wealth you can see
   if(delight.reward===null){ delight.reward=Math.round(performance.now()-launchT); log('first_reward',{ms:delight.reward}); }
@@ -1282,7 +1288,7 @@ function completeDay(){ if(!state.completedDays.includes(state.day)) state.compl
   $('dg-emoji').textContent = state.day>=MAX_DAY?'🏆':(state.day%7===0?'🏅':'🌙');
   $('dg-title').textContent = state.day>=MAX_DAY?'You played 21 days!':(state.day%7===0?`Week ${Math.ceil(state.day/7)} done!`:'See you tomorrow!');
   $('dg-text').textContent = D.tease[0];
-  SFX.horn(); sessionEnd('daygate'); show('daygate'); if(audioOn) say(D.tease[0],{id:D.teaseId});
+  SFX.horn(); sessionEnd('daygate'); show('daygate'); if(audioOn) say(D.tease[0],{id:D.teaseId,then:()=>setTimeout(()=>line(state.day%2?'night_1':'night_2','narrator'),500)});
   if(state.day===3){ /* offer parent re-engagement next time they open parent panel */ state.askReengage=true; save(); }
   $('dg-close').onclick=()=>{ hide('daygate'); };
 }

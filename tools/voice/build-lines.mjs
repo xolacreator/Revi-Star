@@ -45,16 +45,18 @@ for(const w of [...new Set(SIGHTBANK.flatMap(S=>[S[0],S[2],S[3]]))]) push(words,
 for(const L of LETTERBANK) push(words,'q_first_'+L[2],vFirst(L),'words');
 
 const blend=[];
-for(const w of CVCWORDS){ push(blend,'q_blend_'+w,vBlend(w),'blend'); push(blend,'word_'+w,w,'blend'); for(const ch of w.split('')){ const p=PH[ch]||ch; push(blend,phId(p),p,'blend'); } }
+const BLENDED=21; // the first 21 have a full recorded prompt; the rest use the shared opener "Build the word…" + the word
+for(const w of CVCWORDS){ if(CVCWORDS.indexOf(w)<BLENDED) push(blend,'q_blend_'+w,vBlend(w),'blend'); push(blend,'word_'+w,w,'blend'); for(const ch of w.split('')){ const p=PH[ch]||ch; push(blend,phId(p),p,'blend'); } }
 
 const rhyme=[]; // rhyme prompts; the option words reuse existing word_ clips
 for(const w of RHYMETARGETS) push(rhyme,'q_rhyme_'+w,vRhyme(w),'rhyme');
 
 const kase=[]; // uppercase->lowercase prompts (one per letter); option taps reuse phoneme clips
-for(const L of LETTERBANK) push(kase,'q_case_'+L[0].toLowerCase(),vCase(L),'case');
+// (case, last and middle use one shared opener + a word or sound clip: see the games batch)
+if(0) for(const L of LETTERBANK) push(kase,'q_case_'+L[0].toLowerCase(),vCase(L),'case');
 
 const last=[]; // ending-sound prompts; option taps reuse phoneme clips
-for(const w of LASTWORDS) push(last,'q_last_'+w,vLast(w),'last');
+if(0) for(const w of LASTWORDS) push(last,'q_last_'+w,vLast(w),'last');
 
 const sight=[]; // high-frequency word recognition: prompt + the function words themselves
 for(const W of SIGHTWORDS){ push(sight,'q_sight_'+W[0],vSight(W[0]),'sight'); for(const w of W) push(sight,'word_'+w,w,'sight'); }
@@ -95,42 +97,31 @@ const extra=[
 ].map(([id,character,text])=>({id,character,text,batch:'extra'}));
 
 const middle=[];
-for(const w of CVCWORDS){ push(middle,'q_mid_'+w,vMiddle(w),'middle'); }
+if(0) for(const w of CVCWORDS){ push(middle,'q_mid_'+w,vMiddle(w),'middle'); }
 for(const v of VOWELS) push(middle,phId(v[1]),v[1],'middle');
 
 const family=[];
 for(const F of FAMILYBANK){ push(family,'q_fam_'+F[0],vFamily(F[0]),'family'); for(const w of [F[1],F[2],F[3]]) push(family,'word_'+w,w,'family'); }
 
 const digraph=[];
-for(const D of DIGRAPHBANK){ push(digraph,'q_dig_'+D[0],vDigraph(D),'digraph'); push(digraph,'dg_'+D[0],D[1],'digraph'); }
+for(const D of DIGRAPHBANK) push(digraph,'word_'+D[2],D[2],'digraph'); // real words, never a guessed "chh"
 
 const syll=[];
 for(const S of SYLLBANK){ push(syll,'q_syl_'+S[0],vSyll(S[0]),'syll'); push(syll,'word_'+S[0],S[0],'syll'); }
 for(const n of ['1','2','3']) push(syll,'num_'+n,n,'syll');
 
-// ---- AudioBible packs: shop voice (Zoey), mission intros + celebrations (rotating guides), goodnight ----
-const shop=[
-  ['shop_welcome','Welcome to the Star Shop!'],['shop_thanks1','Ooh, great pick!'],
-  ['shop_thanks2','Enjoy it, superstar!'],['shop_deny','Almost! Read a little more to earn more stars!'],
-  ['shop_item_fireworks','A firework show!'],['shop_item_trail','A sparkle trail!'],
-  ['shop_item_balloons','Party balloons!'],['shop_item_bow','A bow for Twinkle!'],
-  ['shop_bye','Come back soon!'],['shop_equip','Looking great!'],
-].map(([id,text])=>({id,character:'zoey',text,batch:'shop'}));
-
-const mission=[
-  ['mis_letters','The harbor signs lost their letters. Help me find them!'],
-  ['mis_sounds','Listen close. The sounds are hiding today!'],
-  ['mis_words','The bakery orders are all mixed up. Read them with me!'],
-  ['mis_rhyme','The Music Hall needs rhymes for tonight song!'],
-  ['mis_blend','Let us stretch sounds together until they make a word!'],
-  ['mis_sight','Quick words light the lighthouse fastest. Ready?'],
-  ['cel_7','Seven stars already? You are on fire!'],
-  ['cel_14','Halfway, superstar!'],
-  ['cel_18','Just three to go. You have got this!'],
-  ['cel_a','Wow, look at all those stars!'],
-  ['cel_b','You are shining brighter and brighter!'],
-  ['cel_c','Keep going, reading star!'],
-].map(([id,text])=>({id,character:'rumi',text,batch:'mission',rotating:true}));
+// ---- Today's games: every instruction a pre-reader needs. Openers end with "…" and are joined to a word or sound clip.
+const say=(batch,character,L,o={})=>L.map(([id,text])=>({id,character,text,batch,...o}));
+const games=[
+  ...say('games',NARR,[['g_pop','Pop every bubble that says…'],['g_hunt','Which picture starts with…'],['g_riddle','Squish the sounds together! What word is it?'],['g_train',"Let's build the word…"],
+    ['g_last','What sound do you hear at the end of…'],['g_mid','What sound is in the middle of…'],['g_case','Find the little letter that says…'],['g_dig','Which letters start the word…']]),
+  ...say('games','zoey',[['d_watch','Watch me, then you try!'],['d_again',"Let's watch one more time!"],['d_win','You did it! Dance party!']]),
+  ...say('games','mira',[['w_hello','Tap the flowers to wake them up!'],['w_done','Wow! You woke up the whole garden!']]),
+  ...say('games','rumi',[['cel_7',"Seven stars! You're on fire!"],['cel_14','Halfway there, superstar!']],{rotating:true}) ];
+// Twinkle keeps the Star Shop.
+const shop=say('shop','twinkle',[['shop_welcome','Welcome to the Star Shop!'],['shop_thanks1','Ooh, great pick!'],['shop_thanks2','Enjoy it, superstar!'],['shop_deny','Almost! Read a little more to earn more stars!'],
+  ['shop_item_fireworks','A firework show!'],['shop_item_trail','A sparkle trail!'],['shop_item_balloons','Party balloons!'],['shop_item_bow','A bow for me!'],['shop_item_ears','Cat ears!'],['shop_item_phones','Sparkly headphones!'],
+  ['shop_item_crown','A star crown!'],['shop_item_wings','Fairy wings!'],['shop_item_hat','Your star hat!'],['shop_item_cape','Your hero cape!'],['shop_equip','Looking great!'],['shop_bye','Come back soon!']]);
 
 const night=[
   ['night_1','The harbor is getting sleepy. Great reading today.'],
@@ -139,8 +130,7 @@ const night=[
 
 // ---- merge: keep core, replace rebuilt gameplay batches ----
 const doc=JSON.parse(await readFile('tools/voice/lines.json','utf8'));
-const kept=doc.lines.filter(l=>!['letters','words','blend','rhyme','case','last','sight','check','extra','middle','family','digraph','syll','shop','mission','night'].includes(l.batch));
-doc.lines=[...kept,...letters,...words,...blend,...rhyme,...kase,...last,...sight,...check,...extra,...middle,...family,...digraph,...syll,...shop,...mission,...night];
+const kept=doc.lines.filter(l=>!['letters','words','blend','rhyme','case','last','sight','check','extra','middle','family','digraph','syll','shop','mission','night','games'].includes(l.batch));
+doc.lines=[...kept,...extra,...games,...shop,...night,...words,...blend,...letters,...rhyme,...digraph,...sight,...syll,...family,...kase,...last,...middle,...check]; // most useful first: a run that hits the monthly limit still helps
 await writeFile('tools/voice/lines.json', JSON.stringify(doc,null,2)+'\n');
-console.log(`+new: ${middle.length} middle, ${family.length} family, ${digraph.length} digraph, ${syll.length} syll, ${shop.length} shop, ${mission.length} mission, ${night.length} night`);
-console.log(`lines.json: ${kept.length} kept + ${letters.length} L + ${words.length} W + ${blend.length} blend + ${rhyme.length} rhyme + ${kase.length} case + ${last.length} last + ${sight.length} sight + ${check.length} check + ${extra.length} extra = ${doc.lines.length} total`);
+console.log(`lines.json: ${doc.lines.length} lines`);

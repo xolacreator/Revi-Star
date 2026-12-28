@@ -126,334 +126,342 @@
       "text": "Start with the first sound!"
     },
     {
-      "id": "ph_sss",
+      "id": "xtra_grew",
       "character": "narrator",
-      "text": "sss",
-      "batch": "letters"
+      "text": "Wow, Revvy Star! You grew today! Look how brightly you shine!",
+      "batch": "extra"
     },
     {
-      "id": "q_snd_s",
+      "id": "xtra_lookatyou",
       "character": "narrator",
-      "text": "Which letter says sss, like sun?",
-      "batch": "letters"
+      "text": "Look at you, Revvy Star!",
+      "batch": "extra"
     },
     {
-      "id": "ph_mmm",
+      "id": "xtra_thisone",
       "character": "narrator",
-      "text": "mmm",
-      "batch": "letters"
+      "text": "This one! Let's tap it together!",
+      "batch": "extra"
     },
     {
-      "id": "q_snd_m",
+      "id": "xtra_startry",
       "character": "narrator",
-      "text": "Which letter says mmm, like moon?",
-      "batch": "letters"
+      "text": "Great trying! You're a reading star!",
+      "batch": "extra"
     },
     {
-      "id": "ph_tuh",
-      "character": "narrator",
-      "text": "tuh",
-      "batch": "letters"
+      "id": "xtra_day1",
+      "character": "rumi",
+      "text": "Amazing reading, Revvy Star! The lighthouse is shining, and the Gloomling became a happy Star Pal. Tap your new friend!",
+      "batch": "extra"
     },
     {
-      "id": "q_snd_t",
-      "character": "narrator",
-      "text": "Which letter says tuh, like top?",
-      "batch": "letters"
+      "id": "xtra_day2",
+      "character": "rumi",
+      "text": "Wonderful, Revvy Star! Look, Twinkle is glowing, almost ready to evolve tomorrow!",
+      "batch": "extra"
     },
     {
-      "id": "ph_fff",
+      "id": "explore_new",
       "character": "narrator",
-      "text": "fff",
-      "batch": "letters"
+      "text": "Let's find today's adventure!",
+      "batch": "extra"
     },
     {
-      "id": "q_snd_f",
+      "id": "explore_first",
       "character": "narrator",
-      "text": "Which letter says fff, like fish?",
-      "batch": "letters"
+      "text": "Follow the sparkles!",
+      "batch": "extra"
     },
     {
-      "id": "ph_buh",
+      "id": "tip_0",
       "character": "narrator",
-      "text": "buh",
-      "batch": "letters"
+      "text": "Tap the ground, or hold and drag, to walk with me!",
+      "batch": "extra"
     },
     {
-      "id": "q_snd_b",
+      "id": "tip_1",
       "character": "narrator",
-      "text": "Which letter says buh, like bee?",
-      "batch": "letters"
+      "text": "Look for the glowing star and listen for its sound!",
+      "batch": "extra"
     },
     {
-      "id": "ph_nnn",
+      "id": "tip_2",
       "character": "narrator",
-      "text": "nnn",
-      "batch": "letters"
+      "text": "You're doing amazing. Sound it out, nice and slow.",
+      "batch": "extra"
     },
     {
-      "id": "q_snd_n",
+      "id": "tip_3",
       "character": "narrator",
-      "text": "Which letter says nnn, like net?",
-      "batch": "letters"
+      "text": "Tap Twinkle to say hello!",
+      "batch": "extra"
     },
     {
-      "id": "ph_puh",
+      "id": "tip_4",
       "character": "narrator",
-      "text": "puh",
-      "batch": "letters"
+      "text": "Every sound you learn makes you shine brighter!",
+      "batch": "extra"
     },
     {
-      "id": "q_snd_p",
+      "id": "greet_g0",
       "character": "narrator",
-      "text": "Which letter says puh, like pig?",
-      "batch": "letters"
+      "text": "You're back! Let's keep our reading streak glowing!",
+      "batch": "extra"
     },
     {
-      "id": "ph_duh",
+      "id": "greet_g1",
       "character": "narrator",
-      "text": "duh",
-      "batch": "letters"
+      "text": "Another day, another adventure in Harmony Harbor!",
+      "batch": "extra"
     },
     {
-      "id": "q_snd_d",
+      "id": "greet_g2",
       "character": "narrator",
-      "text": "Which letter says duh, like dog?",
-      "batch": "letters"
+      "text": "Twinkle missed you! Ready to read together?",
+      "batch": "extra"
     },
     {
-      "id": "ph_lll",
+      "id": "greet_g3",
       "character": "narrator",
-      "text": "lll",
-      "batch": "letters"
+      "text": "The harbor shines brighter every day you read!",
+      "batch": "extra"
     },
     {
-      "id": "q_snd_l",
+      "id": "greet_g4",
       "character": "narrator",
-      "text": "Which letter says lll, like leaf?",
-      "batch": "letters"
+      "text": "Let's find new sounds and words today!",
+      "batch": "extra"
     },
     {
-      "id": "ph_rrr",
+      "id": "tease_d1",
       "character": "narrator",
-      "text": "rrr",
-      "batch": "letters"
+      "text": "Tomorrow, help read the harbor signs, and find Twinkle a brand-new look!",
+      "batch": "extra"
     },
     {
-      "id": "q_snd_r",
+      "id": "tease_d2",
       "character": "narrator",
-      "text": "Which letter says rrr, like red?",
-      "batch": "letters"
+      "text": "Tomorrow, blend sounds to read a whole word, and Twinkle will evolve!",
+      "batch": "extra"
     },
     {
-      "id": "ph_kuh",
+      "id": "tease_d3",
       "character": "narrator",
-      "text": "kuh",
-      "batch": "letters"
+      "text": "You played three days in a row! More adventures are coming soon.",
+      "batch": "extra"
     },
     {
-      "id": "q_snd_c",
+      "id": "tease_more",
       "character": "narrator",
-      "text": "Which letter says kuh, like cat?",
-      "batch": "letters"
+      "text": "Come back tomorrow for more sounds, words, and sparkles!",
+      "batch": "extra"
     },
     {
-      "id": "ph_huh",
+      "id": "tease_wk3",
       "character": "narrator",
-      "text": "huh",
-      "batch": "letters"
+      "text": "Three whole weeks of reading! You're a true Star Hunter!",
+      "batch": "extra"
     },
     {
-      "id": "q_snd_h",
+      "id": "g_pop",
       "character": "narrator",
-      "text": "Which letter says huh, like hat?",
-      "batch": "letters"
+      "text": "Pop every bubble that says…",
+      "batch": "games"
     },
     {
-      "id": "ph_guh",
+      "id": "g_hunt",
       "character": "narrator",
-      "text": "guh",
-      "batch": "letters"
+      "text": "Which picture starts with…",
+      "batch": "games"
     },
     {
-      "id": "q_snd_g",
+      "id": "g_riddle",
       "character": "narrator",
-      "text": "Which letter says guh, like goat?",
-      "batch": "letters"
+      "text": "Squish the sounds together! What word is it?",
+      "batch": "games"
     },
     {
-      "id": "q_snd_k",
+      "id": "g_train",
       "character": "narrator",
-      "text": "Which letter says kuh, like kite?",
-      "batch": "letters"
+      "text": "Let's build the word…",
+      "batch": "games"
     },
     {
-      "id": "ph_vvv",
+      "id": "g_last",
       "character": "narrator",
-      "text": "vvv",
-      "batch": "letters"
+      "text": "What sound do you hear at the end of…",
+      "batch": "games"
     },
     {
-      "id": "q_snd_v",
+      "id": "g_mid",
       "character": "narrator",
-      "text": "Which letter says vvv, like van?",
-      "batch": "letters"
+      "text": "What sound is in the middle of…",
+      "batch": "games"
     },
     {
-      "id": "ph_wuh",
+      "id": "g_case",
       "character": "narrator",
-      "text": "wuh",
-      "batch": "letters"
+      "text": "Find the little letter that says…",
+      "batch": "games"
     },
     {
-      "id": "q_snd_w",
+      "id": "g_dig",
       "character": "narrator",
-      "text": "Which letter says wuh, like web?",
-      "batch": "letters"
+      "text": "Which letters start the word…",
+      "batch": "games"
     },
     {
-      "id": "ph_zzz",
-      "character": "narrator",
-      "text": "zzz",
-      "batch": "letters"
+      "id": "d_watch",
+      "character": "zoey",
+      "text": "Watch me, then you try!",
+      "batch": "games"
     },
     {
-      "id": "q_snd_z",
-      "character": "narrator",
-      "text": "Which letter says zzz, like zip?",
-      "batch": "letters"
+      "id": "d_again",
+      "character": "zoey",
+      "text": "Let's watch one more time!",
+      "batch": "games"
     },
     {
-      "id": "ph_juh",
-      "character": "narrator",
-      "text": "juh",
-      "batch": "letters"
+      "id": "d_win",
+      "character": "zoey",
+      "text": "You did it! Dance party!",
+      "batch": "games"
     },
     {
-      "id": "q_snd_j",
-      "character": "narrator",
-      "text": "Which letter says juh, like jam?",
-      "batch": "letters"
+      "id": "w_hello",
+      "character": "mira",
+      "text": "Tap the flowers to wake them up!",
+      "batch": "games"
     },
     {
-      "id": "ph_aah",
-      "character": "narrator",
-      "text": "aah",
-      "batch": "letters"
+      "id": "w_done",
+      "character": "mira",
+      "text": "Wow! You woke up the whole garden!",
+      "batch": "games"
     },
     {
-      "id": "q_snd_a",
-      "character": "narrator",
-      "text": "Which letter says aah, like apple?",
-      "batch": "letters"
+      "id": "cel_7",
+      "character": "rumi",
+      "text": "Seven stars! You're on fire!",
+      "batch": "games",
+      "rotating": true
     },
     {
-      "id": "ph_eh",
-      "character": "narrator",
-      "text": "eh",
-      "batch": "letters"
+      "id": "cel_14",
+      "character": "rumi",
+      "text": "Halfway there, superstar!",
+      "batch": "games",
+      "rotating": true
     },
     {
-      "id": "q_snd_e",
-      "character": "narrator",
-      "text": "Which letter says eh, like egg?",
-      "batch": "letters"
+      "id": "shop_welcome",
+      "character": "twinkle",
+      "text": "Welcome to the Star Shop!",
+      "batch": "shop"
     },
     {
-      "id": "ph_ih",
-      "character": "narrator",
-      "text": "ih",
-      "batch": "letters"
+      "id": "shop_thanks1",
+      "character": "twinkle",
+      "text": "Ooh, great pick!",
+      "batch": "shop"
     },
     {
-      "id": "q_snd_i",
-      "character": "narrator",
-      "text": "Which letter says ih, like igloo?",
-      "batch": "letters"
+      "id": "shop_thanks2",
+      "character": "twinkle",
+      "text": "Enjoy it, superstar!",
+      "batch": "shop"
     },
     {
-      "id": "ph_awe",
-      "character": "narrator",
-      "text": "awe",
-      "batch": "letters"
+      "id": "shop_deny",
+      "character": "twinkle",
+      "text": "Almost! Read a little more to earn more stars!",
+      "batch": "shop"
     },
     {
-      "id": "q_snd_o",
-      "character": "narrator",
-      "text": "Which letter says awe, like octopus?",
-      "batch": "letters"
+      "id": "shop_item_fireworks",
+      "character": "twinkle",
+      "text": "A firework show!",
+      "batch": "shop"
     },
     {
-      "id": "ph_uh",
-      "character": "narrator",
-      "text": "uh",
-      "batch": "letters"
+      "id": "shop_item_trail",
+      "character": "twinkle",
+      "text": "A sparkle trail!",
+      "batch": "shop"
     },
     {
-      "id": "q_snd_u",
-      "character": "narrator",
-      "text": "Which letter says uh, like umbrella?",
-      "batch": "letters"
+      "id": "shop_item_balloons",
+      "character": "twinkle",
+      "text": "Party balloons!",
+      "batch": "shop"
     },
     {
-      "id": "q_trace_s",
-      "character": "narrator",
-      "text": "sss. Trace the S with your finger!",
-      "batch": "letters"
+      "id": "shop_item_bow",
+      "character": "twinkle",
+      "text": "A bow for me!",
+      "batch": "shop"
     },
     {
-      "id": "q_trace_m",
-      "character": "narrator",
-      "text": "mmm. Trace the M with your finger!",
-      "batch": "letters"
+      "id": "shop_item_ears",
+      "character": "twinkle",
+      "text": "Cat ears!",
+      "batch": "shop"
     },
     {
-      "id": "q_trace_t",
-      "character": "narrator",
-      "text": "tuh. Trace the T with your finger!",
-      "batch": "letters"
+      "id": "shop_item_phones",
+      "character": "twinkle",
+      "text": "Sparkly headphones!",
+      "batch": "shop"
     },
     {
-      "id": "q_trace_n",
-      "character": "narrator",
-      "text": "nnn. Trace the N with your finger!",
-      "batch": "letters"
+      "id": "shop_item_crown",
+      "character": "twinkle",
+      "text": "A star crown!",
+      "batch": "shop"
     },
     {
-      "id": "q_trace_l",
-      "character": "narrator",
-      "text": "lll. Trace the L with your finger!",
-      "batch": "letters"
+      "id": "shop_item_wings",
+      "character": "twinkle",
+      "text": "Fairy wings!",
+      "batch": "shop"
     },
     {
-      "id": "q_trace_c",
-      "character": "narrator",
-      "text": "kuh. Trace the C with your finger!",
-      "batch": "letters"
+      "id": "shop_item_hat",
+      "character": "twinkle",
+      "text": "Your star hat!",
+      "batch": "shop"
     },
     {
-      "id": "q_trace_a",
-      "character": "narrator",
-      "text": "aah. Trace the A with your finger!",
-      "batch": "letters"
+      "id": "shop_item_cape",
+      "character": "twinkle",
+      "text": "Your hero cape!",
+      "batch": "shop"
     },
     {
-      "id": "q_trace_i",
-      "character": "narrator",
-      "text": "ih. Trace the I with your finger!",
-      "batch": "letters"
+      "id": "shop_equip",
+      "character": "twinkle",
+      "text": "Looking great!",
+      "batch": "shop"
     },
     {
-      "id": "q_trace_o",
-      "character": "narrator",
-      "text": "awe. Trace the O with your finger!",
-      "batch": "letters"
+      "id": "shop_bye",
+      "character": "twinkle",
+      "text": "Come back soon!",
+      "batch": "shop"
     },
     {
-      "id": "q_trace_u",
+      "id": "night_1",
       "character": "narrator",
-      "text": "uh. Trace the U with your finger!",
-      "batch": "letters"
+      "text": "The harbor is getting sleepy. Great reading today.",
+      "batch": "night"
+    },
+    {
+      "id": "night_2",
+      "character": "narrator",
+      "text": "The stars will wait for you. Goodnight, Star Hunter.",
+      "batch": "night"
     },
     {
       "id": "q_word_cat",
@@ -1026,21 +1034,9 @@
       "batch": "blend"
     },
     {
-      "id": "q_blend_rat",
-      "character": "narrator",
-      "text": "Tap the sounds in order. r… a… t… rat!",
-      "batch": "blend"
-    },
-    {
       "id": "word_rat",
       "character": "narrator",
       "text": "rat",
-      "batch": "blend"
-    },
-    {
-      "id": "q_blend_mat",
-      "character": "narrator",
-      "text": "Tap the sounds in order. m… a… t… mat!",
       "batch": "blend"
     },
     {
@@ -1050,21 +1046,9 @@
       "batch": "blend"
     },
     {
-      "id": "q_blend_sit",
-      "character": "narrator",
-      "text": "Tap the sounds in order. s… i… t… sit!",
-      "batch": "blend"
-    },
-    {
       "id": "word_sit",
       "character": "narrator",
       "text": "sit",
-      "batch": "blend"
-    },
-    {
-      "id": "q_blend_hop",
-      "character": "narrator",
-      "text": "Tap the sounds in order. h… o… p… hop!",
       "batch": "blend"
     },
     {
@@ -1074,27 +1058,9 @@
       "batch": "blend"
     },
     {
-      "id": "q_blend_fox",
-      "character": "narrator",
-      "text": "Tap the sounds in order. f… o… x… fox!",
-      "batch": "blend"
-    },
-    {
-      "id": "q_blend_bat",
-      "character": "narrator",
-      "text": "Tap the sounds in order. b… a… t… bat!",
-      "batch": "blend"
-    },
-    {
       "id": "word_bat",
       "character": "narrator",
       "text": "bat",
-      "batch": "blend"
-    },
-    {
-      "id": "q_blend_pen",
-      "character": "narrator",
-      "text": "Tap the sounds in order. p… e… n… pen!",
       "batch": "blend"
     },
     {
@@ -1104,21 +1070,9 @@
       "batch": "blend"
     },
     {
-      "id": "q_blend_cub",
-      "character": "narrator",
-      "text": "Tap the sounds in order. c… u… b… cub!",
-      "batch": "blend"
-    },
-    {
       "id": "word_cub",
       "character": "narrator",
       "text": "cub",
-      "batch": "blend"
-    },
-    {
-      "id": "q_blend_gum",
-      "character": "narrator",
-      "text": "Tap the sounds in order. g… u… m… gum!",
       "batch": "blend"
     },
     {
@@ -1128,21 +1082,9 @@
       "batch": "blend"
     },
     {
-      "id": "q_blend_hut",
-      "character": "narrator",
-      "text": "Tap the sounds in order. h… u… t… hut!",
-      "batch": "blend"
-    },
-    {
       "id": "word_hut",
       "character": "narrator",
       "text": "hut",
-      "batch": "blend"
-    },
-    {
-      "id": "q_blend_lip",
-      "character": "narrator",
-      "text": "Tap the sounds in order. l… i… p… lip!",
       "batch": "blend"
     },
     {
@@ -1152,21 +1094,9 @@
       "batch": "blend"
     },
     {
-      "id": "q_blend_nut",
-      "character": "narrator",
-      "text": "Tap the sounds in order. n… u… t… nut!",
-      "batch": "blend"
-    },
-    {
       "id": "word_nut",
       "character": "narrator",
       "text": "nut",
-      "batch": "blend"
-    },
-    {
-      "id": "q_blend_wet",
-      "character": "narrator",
-      "text": "Tap the sounds in order. w… e… t… wet!",
       "batch": "blend"
     },
     {
@@ -1176,21 +1106,9 @@
       "batch": "blend"
     },
     {
-      "id": "q_blend_kid",
-      "character": "narrator",
-      "text": "Tap the sounds in order. k… i… d… kid!",
-      "batch": "blend"
-    },
-    {
       "id": "word_kid",
       "character": "narrator",
       "text": "kid",
-      "batch": "blend"
-    },
-    {
-      "id": "q_blend_mud",
-      "character": "narrator",
-      "text": "Tap the sounds in order. m… u… d… mud!",
       "batch": "blend"
     },
     {
@@ -1200,21 +1118,9 @@
       "batch": "blend"
     },
     {
-      "id": "q_blend_jet",
-      "character": "narrator",
-      "text": "Tap the sounds in order. j… e… t… jet!",
-      "batch": "blend"
-    },
-    {
       "id": "word_jet",
       "character": "narrator",
       "text": "jet",
-      "batch": "blend"
-    },
-    {
-      "id": "q_blend_gem",
-      "character": "narrator",
-      "text": "Tap the sounds in order. g… e… m… gem!",
       "batch": "blend"
     },
     {
@@ -1224,21 +1130,9 @@
       "batch": "blend"
     },
     {
-      "id": "q_blend_fin",
-      "character": "narrator",
-      "text": "Tap the sounds in order. f… i… n… fin!",
-      "batch": "blend"
-    },
-    {
       "id": "word_fin",
       "character": "narrator",
       "text": "fin",
-      "batch": "blend"
-    },
-    {
-      "id": "q_blend_pup",
-      "character": "narrator",
-      "text": "Tap the sounds in order. p… u… p… pup!",
       "batch": "blend"
     },
     {
@@ -1248,21 +1142,9 @@
       "batch": "blend"
     },
     {
-      "id": "q_blend_tag",
-      "character": "narrator",
-      "text": "Tap the sounds in order. t… a… g… tag!",
-      "batch": "blend"
-    },
-    {
       "id": "word_tag",
       "character": "narrator",
       "text": "tag",
-      "batch": "blend"
-    },
-    {
-      "id": "q_blend_win",
-      "character": "narrator",
-      "text": "Tap the sounds in order. w… i… n… win!",
       "batch": "blend"
     },
     {
@@ -1272,21 +1154,9 @@
       "batch": "blend"
     },
     {
-      "id": "q_blend_dig",
-      "character": "narrator",
-      "text": "Tap the sounds in order. d… i… g… dig!",
-      "batch": "blend"
-    },
-    {
       "id": "word_dig",
       "character": "narrator",
       "text": "dig",
-      "batch": "blend"
-    },
-    {
-      "id": "q_blend_lid",
-      "character": "narrator",
-      "text": "Tap the sounds in order. l… i… d… lid!",
       "batch": "blend"
     },
     {
@@ -1296,21 +1166,9 @@
       "batch": "blend"
     },
     {
-      "id": "q_blend_pot",
-      "character": "narrator",
-      "text": "Tap the sounds in order. p… o… t… pot!",
-      "batch": "blend"
-    },
-    {
       "id": "word_pot",
       "character": "narrator",
       "text": "pot",
-      "batch": "blend"
-    },
-    {
-      "id": "q_blend_dot",
-      "character": "narrator",
-      "text": "Tap the sounds in order. d… o… t… dot!",
       "batch": "blend"
     },
     {
@@ -1320,21 +1178,9 @@
       "batch": "blend"
     },
     {
-      "id": "q_blend_fit",
-      "character": "narrator",
-      "text": "Tap the sounds in order. f… i… t… fit!",
-      "batch": "blend"
-    },
-    {
       "id": "word_fit",
       "character": "narrator",
       "text": "fit",
-      "batch": "blend"
-    },
-    {
-      "id": "q_blend_rib",
-      "character": "narrator",
-      "text": "Tap the sounds in order. r… i… b… rib!",
       "batch": "blend"
     },
     {
@@ -1344,16 +1190,340 @@
       "batch": "blend"
     },
     {
-      "id": "q_blend_bin",
-      "character": "narrator",
-      "text": "Tap the sounds in order. b… i… n… bin!",
-      "batch": "blend"
-    },
-    {
       "id": "word_bin",
       "character": "narrator",
       "text": "bin",
       "batch": "blend"
+    },
+    {
+      "id": "ph_sss",
+      "character": "narrator",
+      "text": "sss",
+      "batch": "letters"
+    },
+    {
+      "id": "q_snd_s",
+      "character": "narrator",
+      "text": "Which letter says sss, like sun?",
+      "batch": "letters"
+    },
+    {
+      "id": "ph_mmm",
+      "character": "narrator",
+      "text": "mmm",
+      "batch": "letters"
+    },
+    {
+      "id": "q_snd_m",
+      "character": "narrator",
+      "text": "Which letter says mmm, like moon?",
+      "batch": "letters"
+    },
+    {
+      "id": "ph_tuh",
+      "character": "narrator",
+      "text": "tuh",
+      "batch": "letters"
+    },
+    {
+      "id": "q_snd_t",
+      "character": "narrator",
+      "text": "Which letter says tuh, like top?",
+      "batch": "letters"
+    },
+    {
+      "id": "ph_fff",
+      "character": "narrator",
+      "text": "fff",
+      "batch": "letters"
+    },
+    {
+      "id": "q_snd_f",
+      "character": "narrator",
+      "text": "Which letter says fff, like fish?",
+      "batch": "letters"
+    },
+    {
+      "id": "ph_buh",
+      "character": "narrator",
+      "text": "buh",
+      "batch": "letters"
+    },
+    {
+      "id": "q_snd_b",
+      "character": "narrator",
+      "text": "Which letter says buh, like bee?",
+      "batch": "letters"
+    },
+    {
+      "id": "ph_nnn",
+      "character": "narrator",
+      "text": "nnn",
+      "batch": "letters"
+    },
+    {
+      "id": "q_snd_n",
+      "character": "narrator",
+      "text": "Which letter says nnn, like net?",
+      "batch": "letters"
+    },
+    {
+      "id": "ph_puh",
+      "character": "narrator",
+      "text": "puh",
+      "batch": "letters"
+    },
+    {
+      "id": "q_snd_p",
+      "character": "narrator",
+      "text": "Which letter says puh, like pig?",
+      "batch": "letters"
+    },
+    {
+      "id": "ph_duh",
+      "character": "narrator",
+      "text": "duh",
+      "batch": "letters"
+    },
+    {
+      "id": "q_snd_d",
+      "character": "narrator",
+      "text": "Which letter says duh, like dog?",
+      "batch": "letters"
+    },
+    {
+      "id": "ph_lll",
+      "character": "narrator",
+      "text": "lll",
+      "batch": "letters"
+    },
+    {
+      "id": "q_snd_l",
+      "character": "narrator",
+      "text": "Which letter says lll, like leaf?",
+      "batch": "letters"
+    },
+    {
+      "id": "ph_rrr",
+      "character": "narrator",
+      "text": "rrr",
+      "batch": "letters"
+    },
+    {
+      "id": "q_snd_r",
+      "character": "narrator",
+      "text": "Which letter says rrr, like red?",
+      "batch": "letters"
+    },
+    {
+      "id": "ph_kuh",
+      "character": "narrator",
+      "text": "kuh",
+      "batch": "letters"
+    },
+    {
+      "id": "q_snd_c",
+      "character": "narrator",
+      "text": "Which letter says kuh, like cat?",
+      "batch": "letters"
+    },
+    {
+      "id": "ph_huh",
+      "character": "narrator",
+      "text": "huh",
+      "batch": "letters"
+    },
+    {
+      "id": "q_snd_h",
+      "character": "narrator",
+      "text": "Which letter says huh, like hat?",
+      "batch": "letters"
+    },
+    {
+      "id": "ph_guh",
+      "character": "narrator",
+      "text": "guh",
+      "batch": "letters"
+    },
+    {
+      "id": "q_snd_g",
+      "character": "narrator",
+      "text": "Which letter says guh, like goat?",
+      "batch": "letters"
+    },
+    {
+      "id": "q_snd_k",
+      "character": "narrator",
+      "text": "Which letter says kuh, like kite?",
+      "batch": "letters"
+    },
+    {
+      "id": "ph_vvv",
+      "character": "narrator",
+      "text": "vvv",
+      "batch": "letters"
+    },
+    {
+      "id": "q_snd_v",
+      "character": "narrator",
+      "text": "Which letter says vvv, like van?",
+      "batch": "letters"
+    },
+    {
+      "id": "ph_wuh",
+      "character": "narrator",
+      "text": "wuh",
+      "batch": "letters"
+    },
+    {
+      "id": "q_snd_w",
+      "character": "narrator",
+      "text": "Which letter says wuh, like web?",
+      "batch": "letters"
+    },
+    {
+      "id": "ph_zzz",
+      "character": "narrator",
+      "text": "zzz",
+      "batch": "letters"
+    },
+    {
+      "id": "q_snd_z",
+      "character": "narrator",
+      "text": "Which letter says zzz, like zip?",
+      "batch": "letters"
+    },
+    {
+      "id": "ph_juh",
+      "character": "narrator",
+      "text": "juh",
+      "batch": "letters"
+    },
+    {
+      "id": "q_snd_j",
+      "character": "narrator",
+      "text": "Which letter says juh, like jam?",
+      "batch": "letters"
+    },
+    {
+      "id": "ph_aah",
+      "character": "narrator",
+      "text": "aah",
+      "batch": "letters"
+    },
+    {
+      "id": "q_snd_a",
+      "character": "narrator",
+      "text": "Which letter says aah, like apple?",
+      "batch": "letters"
+    },
+    {
+      "id": "ph_eh",
+      "character": "narrator",
+      "text": "eh",
+      "batch": "letters"
+    },
+    {
+      "id": "q_snd_e",
+      "character": "narrator",
+      "text": "Which letter says eh, like egg?",
+      "batch": "letters"
+    },
+    {
+      "id": "ph_ih",
+      "character": "narrator",
+      "text": "ih",
+      "batch": "letters"
+    },
+    {
+      "id": "q_snd_i",
+      "character": "narrator",
+      "text": "Which letter says ih, like igloo?",
+      "batch": "letters"
+    },
+    {
+      "id": "ph_awe",
+      "character": "narrator",
+      "text": "awe",
+      "batch": "letters"
+    },
+    {
+      "id": "q_snd_o",
+      "character": "narrator",
+      "text": "Which letter says awe, like octopus?",
+      "batch": "letters"
+    },
+    {
+      "id": "ph_uh",
+      "character": "narrator",
+      "text": "uh",
+      "batch": "letters"
+    },
+    {
+      "id": "q_snd_u",
+      "character": "narrator",
+      "text": "Which letter says uh, like umbrella?",
+      "batch": "letters"
+    },
+    {
+      "id": "q_trace_s",
+      "character": "narrator",
+      "text": "sss. Trace the S with your finger!",
+      "batch": "letters"
+    },
+    {
+      "id": "q_trace_m",
+      "character": "narrator",
+      "text": "mmm. Trace the M with your finger!",
+      "batch": "letters"
+    },
+    {
+      "id": "q_trace_t",
+      "character": "narrator",
+      "text": "tuh. Trace the T with your finger!",
+      "batch": "letters"
+    },
+    {
+      "id": "q_trace_n",
+      "character": "narrator",
+      "text": "nnn. Trace the N with your finger!",
+      "batch": "letters"
+    },
+    {
+      "id": "q_trace_l",
+      "character": "narrator",
+      "text": "lll. Trace the L with your finger!",
+      "batch": "letters"
+    },
+    {
+      "id": "q_trace_c",
+      "character": "narrator",
+      "text": "kuh. Trace the C with your finger!",
+      "batch": "letters"
+    },
+    {
+      "id": "q_trace_a",
+      "character": "narrator",
+      "text": "aah. Trace the A with your finger!",
+      "batch": "letters"
+    },
+    {
+      "id": "q_trace_i",
+      "character": "narrator",
+      "text": "ih. Trace the I with your finger!",
+      "batch": "letters"
+    },
+    {
+      "id": "q_trace_o",
+      "character": "narrator",
+      "text": "awe. Trace the O with your finger!",
+      "batch": "letters"
+    },
+    {
+      "id": "q_trace_u",
+      "character": "narrator",
+      "text": "uh. Trace the U with your finger!",
+      "batch": "letters"
     },
     {
       "id": "q_rhyme_cat",
@@ -1476,424 +1646,28 @@
       "batch": "rhyme"
     },
     {
-      "id": "q_case_s",
+      "id": "word_ship",
       "character": "narrator",
-      "text": "Find the little letter that says sss!",
-      "batch": "case"
+      "text": "ship",
+      "batch": "digraph"
     },
     {
-      "id": "q_case_m",
+      "id": "word_chick",
       "character": "narrator",
-      "text": "Find the little letter that says mmm!",
-      "batch": "case"
+      "text": "chick",
+      "batch": "digraph"
     },
     {
-      "id": "q_case_t",
+      "id": "word_thumb",
       "character": "narrator",
-      "text": "Find the little letter that says tuh!",
-      "batch": "case"
+      "text": "thumb",
+      "batch": "digraph"
     },
     {
-      "id": "q_case_f",
+      "id": "word_whale",
       "character": "narrator",
-      "text": "Find the little letter that says fff!",
-      "batch": "case"
-    },
-    {
-      "id": "q_case_b",
-      "character": "narrator",
-      "text": "Find the little letter that says buh!",
-      "batch": "case"
-    },
-    {
-      "id": "q_case_n",
-      "character": "narrator",
-      "text": "Find the little letter that says nnn!",
-      "batch": "case"
-    },
-    {
-      "id": "q_case_p",
-      "character": "narrator",
-      "text": "Find the little letter that says puh!",
-      "batch": "case"
-    },
-    {
-      "id": "q_case_d",
-      "character": "narrator",
-      "text": "Find the little letter that says duh!",
-      "batch": "case"
-    },
-    {
-      "id": "q_case_l",
-      "character": "narrator",
-      "text": "Find the little letter that says lll!",
-      "batch": "case"
-    },
-    {
-      "id": "q_case_r",
-      "character": "narrator",
-      "text": "Find the little letter that says rrr!",
-      "batch": "case"
-    },
-    {
-      "id": "q_case_c",
-      "character": "narrator",
-      "text": "Find the little letter that says kuh!",
-      "batch": "case"
-    },
-    {
-      "id": "q_case_h",
-      "character": "narrator",
-      "text": "Find the little letter that says huh!",
-      "batch": "case"
-    },
-    {
-      "id": "q_case_g",
-      "character": "narrator",
-      "text": "Find the little letter that says guh!",
-      "batch": "case"
-    },
-    {
-      "id": "q_case_k",
-      "character": "narrator",
-      "text": "Find the little letter that says kuh!",
-      "batch": "case"
-    },
-    {
-      "id": "q_case_v",
-      "character": "narrator",
-      "text": "Find the little letter that says vvv!",
-      "batch": "case"
-    },
-    {
-      "id": "q_case_w",
-      "character": "narrator",
-      "text": "Find the little letter that says wuh!",
-      "batch": "case"
-    },
-    {
-      "id": "q_case_z",
-      "character": "narrator",
-      "text": "Find the little letter that says zzz!",
-      "batch": "case"
-    },
-    {
-      "id": "q_case_j",
-      "character": "narrator",
-      "text": "Find the little letter that says juh!",
-      "batch": "case"
-    },
-    {
-      "id": "q_case_a",
-      "character": "narrator",
-      "text": "Find the little letter that says aah!",
-      "batch": "case"
-    },
-    {
-      "id": "q_case_e",
-      "character": "narrator",
-      "text": "Find the little letter that says eh!",
-      "batch": "case"
-    },
-    {
-      "id": "q_case_i",
-      "character": "narrator",
-      "text": "Find the little letter that says ih!",
-      "batch": "case"
-    },
-    {
-      "id": "q_case_o",
-      "character": "narrator",
-      "text": "Find the little letter that says awe!",
-      "batch": "case"
-    },
-    {
-      "id": "q_case_u",
-      "character": "narrator",
-      "text": "Find the little letter that says uh!",
-      "batch": "case"
-    },
-    {
-      "id": "q_last_cat",
-      "character": "narrator",
-      "text": "What sound does cat end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_sun",
-      "character": "narrator",
-      "text": "What sound does sun end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_dog",
-      "character": "narrator",
-      "text": "What sound does dog end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_pig",
-      "character": "narrator",
-      "text": "What sound does pig end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_hen",
-      "character": "narrator",
-      "text": "What sound does hen end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_bed",
-      "character": "narrator",
-      "text": "What sound does bed end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_top",
-      "character": "narrator",
-      "text": "What sound does top end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_bug",
-      "character": "narrator",
-      "text": "What sound does bug end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_map",
-      "character": "narrator",
-      "text": "What sound does map end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_fan",
-      "character": "narrator",
-      "text": "What sound does fan end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_net",
-      "character": "narrator",
-      "text": "What sound does net end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_cup",
-      "character": "narrator",
-      "text": "What sound does cup end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_log",
-      "character": "narrator",
-      "text": "What sound does log end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_mop",
-      "character": "narrator",
-      "text": "What sound does mop end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_jam",
-      "character": "narrator",
-      "text": "What sound does jam end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_ten",
-      "character": "narrator",
-      "text": "What sound does ten end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_rug",
-      "character": "narrator",
-      "text": "What sound does rug end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_van",
-      "character": "narrator",
-      "text": "What sound does van end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_web",
-      "character": "narrator",
-      "text": "What sound does web end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_zip",
-      "character": "narrator",
-      "text": "What sound does zip end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_rat",
-      "character": "narrator",
-      "text": "What sound does rat end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_mat",
-      "character": "narrator",
-      "text": "What sound does mat end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_sit",
-      "character": "narrator",
-      "text": "What sound does sit end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_hop",
-      "character": "narrator",
-      "text": "What sound does hop end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_bat",
-      "character": "narrator",
-      "text": "What sound does bat end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_pen",
-      "character": "narrator",
-      "text": "What sound does pen end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_cub",
-      "character": "narrator",
-      "text": "What sound does cub end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_gum",
-      "character": "narrator",
-      "text": "What sound does gum end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_hut",
-      "character": "narrator",
-      "text": "What sound does hut end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_lip",
-      "character": "narrator",
-      "text": "What sound does lip end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_nut",
-      "character": "narrator",
-      "text": "What sound does nut end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_wet",
-      "character": "narrator",
-      "text": "What sound does wet end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_kid",
-      "character": "narrator",
-      "text": "What sound does kid end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_mud",
-      "character": "narrator",
-      "text": "What sound does mud end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_jet",
-      "character": "narrator",
-      "text": "What sound does jet end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_gem",
-      "character": "narrator",
-      "text": "What sound does gem end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_fin",
-      "character": "narrator",
-      "text": "What sound does fin end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_pup",
-      "character": "narrator",
-      "text": "What sound does pup end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_tag",
-      "character": "narrator",
-      "text": "What sound does tag end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_win",
-      "character": "narrator",
-      "text": "What sound does win end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_dig",
-      "character": "narrator",
-      "text": "What sound does dig end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_lid",
-      "character": "narrator",
-      "text": "What sound does lid end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_pot",
-      "character": "narrator",
-      "text": "What sound does pot end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_dot",
-      "character": "narrator",
-      "text": "What sound does dot end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_fit",
-      "character": "narrator",
-      "text": "What sound does fit end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_rib",
-      "character": "narrator",
-      "text": "What sound does rib end with?",
-      "batch": "last"
-    },
-    {
-      "id": "q_last_bin",
-      "character": "narrator",
-      "text": "What sound does bin end with?",
-      "batch": "last"
+      "text": "whale",
+      "batch": "digraph"
     },
     {
       "id": "q_sight_the",
@@ -2100,582 +1874,6 @@
       "batch": "sight"
     },
     {
-      "id": "chk_intro",
-      "character": "narrator",
-      "text": "Let's play Twinkle's Star Check! Just try your best — it's only for fun.",
-      "batch": "check"
-    },
-    {
-      "id": "chk_q1",
-      "character": "narrator",
-      "text": "Which letter says mmm?",
-      "batch": "check"
-    },
-    {
-      "id": "chk_q2",
-      "character": "narrator",
-      "text": "What sound does leaf start with?",
-      "batch": "check"
-    },
-    {
-      "id": "chk_q5",
-      "character": "narrator",
-      "text": "What rhymes with cat?",
-      "batch": "check"
-    },
-    {
-      "id": "chk_q6",
-      "character": "narrator",
-      "text": "Which letter says tuh?",
-      "batch": "check"
-    },
-    {
-      "id": "xtra_grew",
-      "character": "narrator",
-      "text": "Wow, Revvy Star! You grew today! Look how brightly you shine!",
-      "batch": "extra"
-    },
-    {
-      "id": "xtra_lookatyou",
-      "character": "narrator",
-      "text": "Look at you, Revvy Star!",
-      "batch": "extra"
-    },
-    {
-      "id": "xtra_thisone",
-      "character": "narrator",
-      "text": "This one! Let's tap it together!",
-      "batch": "extra"
-    },
-    {
-      "id": "xtra_startry",
-      "character": "narrator",
-      "text": "Great trying! You're a reading star!",
-      "batch": "extra"
-    },
-    {
-      "id": "xtra_day1",
-      "character": "rumi",
-      "text": "Amazing reading, Revvy Star! The lighthouse is shining, and the Gloomling became a happy Star Pal. Tap your new friend!",
-      "batch": "extra"
-    },
-    {
-      "id": "xtra_day2",
-      "character": "rumi",
-      "text": "Wonderful, Revvy Star! Look, Twinkle is glowing, almost ready to evolve tomorrow!",
-      "batch": "extra"
-    },
-    {
-      "id": "explore_new",
-      "character": "narrator",
-      "text": "Let's find today's adventure!",
-      "batch": "extra"
-    },
-    {
-      "id": "explore_first",
-      "character": "narrator",
-      "text": "Follow the sparkles!",
-      "batch": "extra"
-    },
-    {
-      "id": "tip_0",
-      "character": "narrator",
-      "text": "Tap the ground, or hold and drag, to walk with me!",
-      "batch": "extra"
-    },
-    {
-      "id": "tip_1",
-      "character": "narrator",
-      "text": "Look for the glowing star and listen for its sound!",
-      "batch": "extra"
-    },
-    {
-      "id": "tip_2",
-      "character": "narrator",
-      "text": "You're doing amazing. Sound it out, nice and slow.",
-      "batch": "extra"
-    },
-    {
-      "id": "tip_3",
-      "character": "narrator",
-      "text": "Tap Twinkle to say hello!",
-      "batch": "extra"
-    },
-    {
-      "id": "tip_4",
-      "character": "narrator",
-      "text": "Every sound you learn makes you shine brighter!",
-      "batch": "extra"
-    },
-    {
-      "id": "greet_g0",
-      "character": "narrator",
-      "text": "You're back! Let's keep our reading streak glowing!",
-      "batch": "extra"
-    },
-    {
-      "id": "greet_g1",
-      "character": "narrator",
-      "text": "Another day, another adventure in Harmony Harbor!",
-      "batch": "extra"
-    },
-    {
-      "id": "greet_g2",
-      "character": "narrator",
-      "text": "Twinkle missed you! Ready to read together?",
-      "batch": "extra"
-    },
-    {
-      "id": "greet_g3",
-      "character": "narrator",
-      "text": "The harbor shines brighter every day you read!",
-      "batch": "extra"
-    },
-    {
-      "id": "greet_g4",
-      "character": "narrator",
-      "text": "Let's find new sounds and words today!",
-      "batch": "extra"
-    },
-    {
-      "id": "tease_d1",
-      "character": "narrator",
-      "text": "Tomorrow, help read the harbor signs, and find Twinkle a brand-new look!",
-      "batch": "extra"
-    },
-    {
-      "id": "tease_d2",
-      "character": "narrator",
-      "text": "Tomorrow, blend sounds to read a whole word, and Twinkle will evolve!",
-      "batch": "extra"
-    },
-    {
-      "id": "tease_d3",
-      "character": "narrator",
-      "text": "You played three days in a row! More adventures are coming soon.",
-      "batch": "extra"
-    },
-    {
-      "id": "tease_more",
-      "character": "narrator",
-      "text": "Come back tomorrow for more sounds, words, and sparkles!",
-      "batch": "extra"
-    },
-    {
-      "id": "tease_wk3",
-      "character": "narrator",
-      "text": "Three whole weeks of reading! You're a true Star Hunter!",
-      "batch": "extra"
-    },
-    {
-      "id": "q_mid_cat",
-      "character": "narrator",
-      "text": "What sound is in the middle of cat?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_sun",
-      "character": "narrator",
-      "text": "What sound is in the middle of sun?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_dog",
-      "character": "narrator",
-      "text": "What sound is in the middle of dog?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_pig",
-      "character": "narrator",
-      "text": "What sound is in the middle of pig?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_hen",
-      "character": "narrator",
-      "text": "What sound is in the middle of hen?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_bed",
-      "character": "narrator",
-      "text": "What sound is in the middle of bed?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_top",
-      "character": "narrator",
-      "text": "What sound is in the middle of top?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_bug",
-      "character": "narrator",
-      "text": "What sound is in the middle of bug?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_map",
-      "character": "narrator",
-      "text": "What sound is in the middle of map?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_fan",
-      "character": "narrator",
-      "text": "What sound is in the middle of fan?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_net",
-      "character": "narrator",
-      "text": "What sound is in the middle of net?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_cup",
-      "character": "narrator",
-      "text": "What sound is in the middle of cup?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_box",
-      "character": "narrator",
-      "text": "What sound is in the middle of box?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_log",
-      "character": "narrator",
-      "text": "What sound is in the middle of log?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_mop",
-      "character": "narrator",
-      "text": "What sound is in the middle of mop?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_jam",
-      "character": "narrator",
-      "text": "What sound is in the middle of jam?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_ten",
-      "character": "narrator",
-      "text": "What sound is in the middle of ten?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_rug",
-      "character": "narrator",
-      "text": "What sound is in the middle of rug?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_van",
-      "character": "narrator",
-      "text": "What sound is in the middle of van?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_web",
-      "character": "narrator",
-      "text": "What sound is in the middle of web?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_zip",
-      "character": "narrator",
-      "text": "What sound is in the middle of zip?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_rat",
-      "character": "narrator",
-      "text": "What sound is in the middle of rat?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_mat",
-      "character": "narrator",
-      "text": "What sound is in the middle of mat?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_sit",
-      "character": "narrator",
-      "text": "What sound is in the middle of sit?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_hop",
-      "character": "narrator",
-      "text": "What sound is in the middle of hop?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_fox",
-      "character": "narrator",
-      "text": "What sound is in the middle of fox?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_bat",
-      "character": "narrator",
-      "text": "What sound is in the middle of bat?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_pen",
-      "character": "narrator",
-      "text": "What sound is in the middle of pen?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_cub",
-      "character": "narrator",
-      "text": "What sound is in the middle of cub?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_gum",
-      "character": "narrator",
-      "text": "What sound is in the middle of gum?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_hut",
-      "character": "narrator",
-      "text": "What sound is in the middle of hut?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_lip",
-      "character": "narrator",
-      "text": "What sound is in the middle of lip?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_nut",
-      "character": "narrator",
-      "text": "What sound is in the middle of nut?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_wet",
-      "character": "narrator",
-      "text": "What sound is in the middle of wet?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_kid",
-      "character": "narrator",
-      "text": "What sound is in the middle of kid?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_mud",
-      "character": "narrator",
-      "text": "What sound is in the middle of mud?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_jet",
-      "character": "narrator",
-      "text": "What sound is in the middle of jet?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_gem",
-      "character": "narrator",
-      "text": "What sound is in the middle of gem?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_fin",
-      "character": "narrator",
-      "text": "What sound is in the middle of fin?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_pup",
-      "character": "narrator",
-      "text": "What sound is in the middle of pup?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_tag",
-      "character": "narrator",
-      "text": "What sound is in the middle of tag?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_win",
-      "character": "narrator",
-      "text": "What sound is in the middle of win?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_dig",
-      "character": "narrator",
-      "text": "What sound is in the middle of dig?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_lid",
-      "character": "narrator",
-      "text": "What sound is in the middle of lid?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_pot",
-      "character": "narrator",
-      "text": "What sound is in the middle of pot?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_dot",
-      "character": "narrator",
-      "text": "What sound is in the middle of dot?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_fit",
-      "character": "narrator",
-      "text": "What sound is in the middle of fit?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_rib",
-      "character": "narrator",
-      "text": "What sound is in the middle of rib?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_mid_bin",
-      "character": "narrator",
-      "text": "What sound is in the middle of bin?",
-      "batch": "middle"
-    },
-    {
-      "id": "q_fam_at",
-      "character": "narrator",
-      "text": "Which word ends with at?",
-      "batch": "family"
-    },
-    {
-      "id": "q_fam_ig",
-      "character": "narrator",
-      "text": "Which word ends with ig?",
-      "batch": "family"
-    },
-    {
-      "id": "q_fam_un",
-      "character": "narrator",
-      "text": "Which word ends with un?",
-      "batch": "family"
-    },
-    {
-      "id": "q_fam_og",
-      "character": "narrator",
-      "text": "Which word ends with og?",
-      "batch": "family"
-    },
-    {
-      "id": "q_fam_en",
-      "character": "narrator",
-      "text": "Which word ends with en?",
-      "batch": "family"
-    },
-    {
-      "id": "q_fam_op",
-      "character": "narrator",
-      "text": "Which word ends with op?",
-      "batch": "family"
-    },
-    {
-      "id": "q_fam_ug",
-      "character": "narrator",
-      "text": "Which word ends with ug?",
-      "batch": "family"
-    },
-    {
-      "id": "q_fam_ed",
-      "character": "narrator",
-      "text": "Which word ends with ed?",
-      "batch": "family"
-    },
-    {
-      "id": "q_fam_an",
-      "character": "narrator",
-      "text": "Which word ends with an?",
-      "batch": "family"
-    },
-    {
-      "id": "word_tip",
-      "character": "narrator",
-      "text": "tip",
-      "batch": "family"
-    },
-    {
-      "id": "q_fam_ap",
-      "character": "narrator",
-      "text": "Which word ends with ap?",
-      "batch": "family"
-    },
-    {
-      "id": "q_dig_sh",
-      "character": "narrator",
-      "text": "Which two letters say shh, like ship?",
-      "batch": "digraph"
-    },
-    {
-      "id": "dg_sh",
-      "character": "narrator",
-      "text": "shh",
-      "batch": "digraph"
-    },
-    {
-      "id": "q_dig_ch",
-      "character": "narrator",
-      "text": "Which two letters say chh, like chick?",
-      "batch": "digraph"
-    },
-    {
-      "id": "dg_ch",
-      "character": "narrator",
-      "text": "chh",
-      "batch": "digraph"
-    },
-    {
-      "id": "q_dig_th",
-      "character": "narrator",
-      "text": "Which two letters say thh, like thumb?",
-      "batch": "digraph"
-    },
-    {
-      "id": "dg_th",
-      "character": "narrator",
-      "text": "thh",
-      "batch": "digraph"
-    },
-    {
-      "id": "q_dig_wh",
-      "character": "narrator",
-      "text": "Which two letters say wh, like whale?",
-      "batch": "digraph"
-    },
-    {
-      "id": "dg_wh",
-      "character": "narrator",
-      "text": "wh",
-      "batch": "digraph"
-    },
-    {
       "id": "q_syl_rabbit",
       "character": "narrator",
       "text": "How many parts do you hear in rabbit?",
@@ -2814,160 +2012,100 @@
       "batch": "syll"
     },
     {
-      "id": "shop_welcome",
-      "character": "zoey",
-      "text": "Welcome to the Star Shop!",
-      "batch": "shop"
-    },
-    {
-      "id": "shop_thanks1",
-      "character": "zoey",
-      "text": "Ooh, great pick!",
-      "batch": "shop"
-    },
-    {
-      "id": "shop_thanks2",
-      "character": "zoey",
-      "text": "Enjoy it, superstar!",
-      "batch": "shop"
-    },
-    {
-      "id": "shop_deny",
-      "character": "zoey",
-      "text": "Almost! Read a little more to earn more stars!",
-      "batch": "shop"
-    },
-    {
-      "id": "shop_item_fireworks",
-      "character": "zoey",
-      "text": "A firework show!",
-      "batch": "shop"
-    },
-    {
-      "id": "shop_item_trail",
-      "character": "zoey",
-      "text": "A sparkle trail!",
-      "batch": "shop"
-    },
-    {
-      "id": "shop_item_balloons",
-      "character": "zoey",
-      "text": "Party balloons!",
-      "batch": "shop"
-    },
-    {
-      "id": "shop_item_bow",
-      "character": "zoey",
-      "text": "A bow for Twinkle!",
-      "batch": "shop"
-    },
-    {
-      "id": "shop_bye",
-      "character": "zoey",
-      "text": "Come back soon!",
-      "batch": "shop"
-    },
-    {
-      "id": "shop_equip",
-      "character": "zoey",
-      "text": "Looking great!",
-      "batch": "shop"
-    },
-    {
-      "id": "mis_letters",
-      "character": "rumi",
-      "text": "The harbor signs lost their letters. Help me find them!",
-      "batch": "mission",
-      "rotating": true
-    },
-    {
-      "id": "mis_sounds",
-      "character": "rumi",
-      "text": "Listen close. The sounds are hiding today!",
-      "batch": "mission",
-      "rotating": true
-    },
-    {
-      "id": "mis_words",
-      "character": "rumi",
-      "text": "The bakery orders are all mixed up. Read them with me!",
-      "batch": "mission",
-      "rotating": true
-    },
-    {
-      "id": "mis_rhyme",
-      "character": "rumi",
-      "text": "The Music Hall needs rhymes for tonight song!",
-      "batch": "mission",
-      "rotating": true
-    },
-    {
-      "id": "mis_blend",
-      "character": "rumi",
-      "text": "Let us stretch sounds together until they make a word!",
-      "batch": "mission",
-      "rotating": true
-    },
-    {
-      "id": "mis_sight",
-      "character": "rumi",
-      "text": "Quick words light the lighthouse fastest. Ready?",
-      "batch": "mission",
-      "rotating": true
-    },
-    {
-      "id": "cel_7",
-      "character": "rumi",
-      "text": "Seven stars already? You are on fire!",
-      "batch": "mission",
-      "rotating": true
-    },
-    {
-      "id": "cel_14",
-      "character": "rumi",
-      "text": "Halfway, superstar!",
-      "batch": "mission",
-      "rotating": true
-    },
-    {
-      "id": "cel_18",
-      "character": "rumi",
-      "text": "Just three to go. You have got this!",
-      "batch": "mission",
-      "rotating": true
-    },
-    {
-      "id": "cel_a",
-      "character": "rumi",
-      "text": "Wow, look at all those stars!",
-      "batch": "mission",
-      "rotating": true
-    },
-    {
-      "id": "cel_b",
-      "character": "rumi",
-      "text": "You are shining brighter and brighter!",
-      "batch": "mission",
-      "rotating": true
-    },
-    {
-      "id": "cel_c",
-      "character": "rumi",
-      "text": "Keep going, reading star!",
-      "batch": "mission",
-      "rotating": true
-    },
-    {
-      "id": "night_1",
+      "id": "q_fam_at",
       "character": "narrator",
-      "text": "The harbor is getting sleepy. Great reading today.",
-      "batch": "night"
+      "text": "Which word ends with at?",
+      "batch": "family"
     },
     {
-      "id": "night_2",
+      "id": "q_fam_ig",
       "character": "narrator",
-      "text": "The stars will wait for you. Goodnight, Star Hunter.",
-      "batch": "night"
+      "text": "Which word ends with ig?",
+      "batch": "family"
+    },
+    {
+      "id": "q_fam_un",
+      "character": "narrator",
+      "text": "Which word ends with un?",
+      "batch": "family"
+    },
+    {
+      "id": "q_fam_og",
+      "character": "narrator",
+      "text": "Which word ends with og?",
+      "batch": "family"
+    },
+    {
+      "id": "q_fam_en",
+      "character": "narrator",
+      "text": "Which word ends with en?",
+      "batch": "family"
+    },
+    {
+      "id": "q_fam_op",
+      "character": "narrator",
+      "text": "Which word ends with op?",
+      "batch": "family"
+    },
+    {
+      "id": "q_fam_ug",
+      "character": "narrator",
+      "text": "Which word ends with ug?",
+      "batch": "family"
+    },
+    {
+      "id": "q_fam_ed",
+      "character": "narrator",
+      "text": "Which word ends with ed?",
+      "batch": "family"
+    },
+    {
+      "id": "q_fam_an",
+      "character": "narrator",
+      "text": "Which word ends with an?",
+      "batch": "family"
+    },
+    {
+      "id": "word_tip",
+      "character": "narrator",
+      "text": "tip",
+      "batch": "family"
+    },
+    {
+      "id": "q_fam_ap",
+      "character": "narrator",
+      "text": "Which word ends with ap?",
+      "batch": "family"
+    },
+    {
+      "id": "chk_intro",
+      "character": "narrator",
+      "text": "Let's play Twinkle's Star Check! Just try your best — it's only for fun.",
+      "batch": "check"
+    },
+    {
+      "id": "chk_q1",
+      "character": "narrator",
+      "text": "Which letter says mmm?",
+      "batch": "check"
+    },
+    {
+      "id": "chk_q2",
+      "character": "narrator",
+      "text": "What sound does leaf start with?",
+      "batch": "check"
+    },
+    {
+      "id": "chk_q5",
+      "character": "narrator",
+      "text": "What rhymes with cat?",
+      "batch": "check"
+    },
+    {
+      "id": "chk_q6",
+      "character": "narrator",
+      "text": "Which letter says tuh?",
+      "batch": "check"
     }
   ]
 }
