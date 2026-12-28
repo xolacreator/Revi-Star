@@ -1,6 +1,13 @@
 # RELEASE NOTES — Harmony Harbor (Reventure)
 _Player-facing summary per deployed version. Live channel: GitHub Pages._
 
+## v102 — Friends come alive (2026-12-28)
+- Twinkle is a real fluffy star fox, and the Gloomling is a sad little storm
+  cloud who sniffles until you help.
+- Friends turn their heads to watch your hero, wave when you walk up, and show
+  a picture of what they love.
+- The harbor's light now falls on every character.
+
 ## v101 — Smoother harbor (2026-12-28)
 - The same new look, drawn with far less work, so walking feels smoother.
 - The game finds the right quality for each phone within a few seconds.

@@ -6,6 +6,7 @@
 // =====================================================================
 import * as THREE from './vendor/three.module.min.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { createCreatures } from './creatures.js'; // Twinkle, the Gloomling, and signs of life
 import { createCinema } from './cinema.js'; // the harbor's look: textures, sky, water, light, lens
 
 const $ = (id) => document.getElementById(id);
@@ -219,6 +220,7 @@ function addOutline(mesh,color='#2a2138',thk=0.022){ try{
 }catch(e){} }
 
 const WORLD_R=20;
+const crew=createCreatures(cine);
 const water=cine.water, dock=cine.dock; // procedural stone plaza + reflecting sea (cinema.js)
 // ---- Lighthouse: a real landmark (striped tower, stone base, gallery, glass lantern, starred roof) ----
 // Materials keep the gloom→bloom story: dim/desaturated now, recolored by relightLighthouse().
@@ -417,19 +419,22 @@ const HERO_ROT = parseFloat(QS.get('heroRotY')||'0')||0;
 const INSPECT = QS.get('inspect')==='1'; // turntable debug view of the character
 function gradientRamp(){ const d=new Uint8Array([88,88,88,255, 178,178,178,255, 255,255,255,255]);
   const tex=new THREE.DataTexture(d,3,1,THREE.RGBAFormat); tex.minFilter=THREE.NearestFilter; tex.magFilter=THREE.NearestFilter; tex.needsUpdate=true; return tex; }
+const BAKED_GLOW=.5;
 function toonify(model,buckets){ const B=buckets||{}, outlineTargets=[];
   model.traverse(o=>{ if(o.isMesh && o.material){ const arr=Array.isArray(o.material)?o.material:[o.material];
     const out=arr.map(m=>{ const baked = !m.map && !!m.emissiveMap; // models that bake color into the emissive (unlit) channel
-      const tm=new THREE.MeshToonMaterial({ color:(baked?new THREE.Color('#000'):(m.color?m.color.clone():new THREE.Color('#ffffff'))), map:m.map||null, emissive:(baked?new THREE.Color('#fff'):new THREE.Color('#000')), emissiveMap:m.emissiveMap||null, emissiveIntensity:(baked?1:0), gradientMap:TOON_RAMP, transparent:!!m.transparent, alphaTest:m.alphaTest||0, side:(m.side!==undefined?m.side:THREE.FrontSide) });
-      tm.userData.baked=baked; // colour lives in the emissive channel: never dim it
-      if(!baked) cine.glowThrough(tm,'#ffc9a8',.32,.3); // light wraps softly around skin, hair and cloth
+      if(baked){ // these models paint their colour into the glow channel: half stays as glow (faces never go dark), half catches the harbor's real light
+        const pm=new THREE.MeshStandardMaterial({ map:m.emissiveMap, emissive:'#ffffff', emissiveMap:m.emissiveMap, emissiveIntensity:BAKED_GLOW, roughness:.72, envMapIntensity:.55, side:THREE.FrontSide });
+        pm.color.setScalar(.62); pm.userData.baked=true; cine.glowThrough(pm,'#ffc9a8',.5,.3); if(B.all) B.all.push(pm); return pm; }
+      const tm=new THREE.MeshToonMaterial({ color:(m.color?m.color.clone():new THREE.Color('#ffffff')), map:m.map||null, gradientMap:TOON_RAMP, transparent:!!m.transparent, alphaTest:m.alphaTest||0, side:(m.side!==undefined?m.side:THREE.FrontSide) });
+      cine.glowThrough(tm,'#ffc9a8',.32,.3); // light wraps softly around skin, hair and cloth
       if(B.all) B.all.push(tm);
       const nm=((m.name||'')+' '+(o.name||'')).toLowerCase(); // sort into tintable zones by material/mesh name
       if(B.hair && /hair|braid|bang|fringe|ponytail|bun/.test(nm)) B.hair.push(tm);
       else if(B.outfit && /cloth|outfit|dress|jacket|shirt|top|bottom|skirt|coat|costume|pant|short|vest/.test(nm)) B.outfit.push(tm);
       else if(B.skin && /skin|face|head|body|arm|leg|hand/.test(nm)) B.skin.push(tm);
       return tm; });
-    o.material=Array.isArray(o.material)?out:out[0]; o.castShadow=true; o.frustumCulled=false; outlineTargets.push(o); } });
+    o.material=Array.isArray(o.material)?out:out[0]; o.castShadow=o.receiveShadow=true; o.frustumCulled=false; outlineTargets.push(o); } });
   /* outlines disabled for imported GLB — AI-generated meshes have messy normals that make the inverted-hull outline produce dark artifacts */ }
 // Mount any character subtree into a slot group: scale to ~1.8, ground, center, toon, animate.
 function mountCharacter(group,root,animations,{tag='',buckets=null,rot=HERO_ROT}={}){
@@ -443,6 +448,7 @@ function mountCharacter(group,root,animations,{tag='',buckets=null,rot=HERO_ROT}
     clips.forEach(c=>{ const n=(c.name||'').toLowerCase(); const k=/idle/.test(n)?'idle':(/walk|run/.test(n)?'walk':(/dance/.test(n)?'dance':(/cheer|celebrat|jump/.test(n)?'cheer':(/wave|greet|hello/.test(n)?'wave':null)))); if(k&&!actions[k]) actions[k]=mixer.clipAction(c); });
     if(!actions.idle && clips[0]) actions.idle=mixer.clipAction(clips[0]);
     if(actions.idle) actions.idle.reset().play(); }
+  group.userData.look=crew.lookState(root);
   return {mixer,actions}; }
 function playHero(key){ if(!heroMixer||!heroActions[key]||heroCurrent===key) return; const next=heroActions[key];
   Object.values(heroActions).forEach(a=>{ if(a!==next) a.fadeOut(0.25); }); next.reset().fadeIn(0.25).play(); heroCurrent=key; }
@@ -520,19 +526,10 @@ function npcGreet(n){ const np=performance.now(); if(np<npcGreetT) return; npcGr
   if(audioOn) say(praises[(Math.random()*praises.length)|0],{char:n.name}); } // voiced via each idol's own clips
 
 // Gloomling + Twinkle
-const gloomling=new THREE.Group();
-{ const b=new THREE.Mesh(new THREE.SphereGeometry(.7,40,28),cine.glowThrough(new THREE.MeshStandardMaterial({color:'#8b8598',roughness:.9}),'#cfc4ff',1.3)); b.position.y=.8; b.castShadow=true;
-  const e=x=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.1,10,10),new THREE.MeshBasicMaterial({color:'#2a2536'}));m.position.set(x,.95,.62);return m;};
-  gloomling.add(b,e(-.22),e(.22)); }
+const gloomling=crew.buildGloomling();
 gloomling.position.set(.6,0,-3.4); scene.add(cine.mirrored(gloomling)); cine.contactFor(gloomling,1.9);
-const twinkle=new THREE.Group(); let twTailStar=null, twCape=null;
-{ const body=new THREE.Mesh(new THREE.SphereGeometry(.55,36,24),cine.glowThrough(new THREE.MeshStandardMaterial({color:'#fff0cf',roughness:.85,emissive:'#FFE0A8',emissiveIntensity:.10}),'#ffc890',1.1)); body.position.y=.55; body.castShadow=true;
-  const head=new THREE.Mesh(new THREE.SphereGeometry(.42,36,24),cine.glowThrough(new THREE.MeshStandardMaterial({color:'#fff0cf',roughness:.85,emissive:'#FFE0A8',emissiveIntensity:.10}),'#ffc890',1.1)); head.position.y=1.1;
-  const ear=x=>{const m=new THREE.Mesh(new THREE.ConeGeometry(.16,.4,10),new THREE.MeshToonMaterial({color:'#9a6ae0',gradientMap:TOON_RAMP}));m.position.set(x,1.5,0);return m;};
-  const tail=new THREE.Mesh(new THREE.SphereGeometry(.38,16,16),cine.glowThrough(new THREE.MeshStandardMaterial({color:'#fff0cf',roughness:.85,emissive:'#FFE0A8',emissiveIntensity:.10}),'#ffc890',1.1)); tail.position.set(-.5,.6,-.3);
-  twTailStar=new THREE.Mesh(new THREE.OctahedronGeometry(.18),new THREE.MeshStandardMaterial({color:'#FFD24D',emissive:'#FFC83D',emissiveIntensity:.8})); twTailStar.position.set(-.78,.75,-.45);
-  const eye=x=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.07,10,10),new THREE.MeshBasicMaterial({color:'#241B3A'}));m.position.set(x,1.15,.36);return m;};
-  twinkle.add(body,head,ear(-.18),ear(.18),tail,twTailStar,eye(-.14),eye(.14)); addGlow(twTailStar,{color:'#FFD24D',size:0.72,opacity:0.8}); }
+const twinkle=crew.buildTwinkle(), twTailStar=twinkle.userData.star; addGlow(twTailStar,{color:'#FFD24D',size:0.72,opacity:0.8}); padHit(twinkle,1.0,0.75); padHit(gloomling,1.0,0.75);
+function setGlimmerfox(on){ twinkle.userData.orbit.visible=on; } // evolved: little stars circle Twinkle
 const TW_SCALE=0.6; // keep the Star Pal small so it never blocks the characters
 twinkle.scale.setScalar(TW_SCALE);
 twinkle.position.copy(gloomling.position); twinkle.visible=false; scene.add(cine.mirrored(twinkle)); cine.contactFor(twinkle,1.1);
@@ -583,7 +580,7 @@ function buildBalloons(){ if(balloonsBuilt) return; balloonsBuilt=true;
 function buildTwinkleBow(){ if(twBow) return; twBow=new THREE.Group(); const m=new THREE.MeshToonMaterial({color:'#ff5fa8',gradientMap:TOON_RAMP});
   const l=new THREE.Mesh(new THREE.SphereGeometry(0.12,8,8),m); l.scale.set(1,0.7,0.6); l.position.x=-0.11;
   const r=l.clone(); r.position.x=0.11; const k=new THREE.Mesh(new THREE.SphereGeometry(0.07,8,8),m);
-  twBow.add(l,r,k); twBow.position.set(0,1.58,0.1); twinkle.add(twBow); }
+  twBow.add(l,r,k); twBow.position.set(-.27,.98,.10); twBow.scale.setScalar(.8); twinkle.userData.head.add(twBow); }
 function fireworksShow(){ confetti(); for(let i=0;i<5;i++){ setTimeout(()=>{ SFX.boom();
   magicBurst(new THREE.Vector3((Math.random()-0.5)*14,6+Math.random()*4,-2-Math.random()*6),40,['#ff4fa6','#ffd24d','#4fd8ff','#7ef0c0'][(Math.random()*4)|0]); },i*450); } }
 function applyShopOwned(){ if(state.shop.owned.includes('balloons')) buildBalloons(); if(state.shop.owned.includes('bow')) buildTwinkleBow(); } // rebuild purchases on load
@@ -771,8 +768,8 @@ function avatarTransform(accessoryFn,label,then){
     if(audioOn) say(`Wow ${heroName()}! YOUR Star Hunter grew today! You unlocked a ${label}!`,{id:'xtra_grew'});
     let g=0; const pulse=()=>{ g+=.04; const e=Math.max(0,Math.sin(g*Math.PI))*0.6;
       avBodyMat.emissive.set('#FFD24D'); avBodyMat.emissiveIntensity=e;
-      heroMats.forEach(m=>{ if(m.userData.baked){ m.emissive.set('#ffffff').lerp(GOLD,e*0.7); m.emissiveIntensity=1+e; } else { m.emissive.copy(GOLD); m.emissiveIntensity=e*0.8; } }); // glow gold, keep the hero's own colours
-      if(g<1) requestAnimationFrame(pulse); else { avBodyMat.emissiveIntensity=.12; heroMats.forEach(m=>{ m.emissive.set(m.userData.baked?'#ffffff':'#000000'); m.emissiveIntensity=m.userData.baked?1:0; }); } };
+      heroMats.forEach(m=>{ if(m.userData.baked){ m.emissive.set('#ffffff').lerp(GOLD,e*0.7); m.emissiveIntensity=BAKED_GLOW+e*0.8; } else { m.emissive.copy(GOLD); m.emissiveIntensity=e*0.8; } }); // glow gold, keep the hero's own colours
+      if(g<1) requestAnimationFrame(pulse); else { avBodyMat.emissiveIntensity=.12; heroMats.forEach(m=>{ m.emissive.set(m.userData.baked?'#ffffff':'#000000'); m.emissiveIntensity=m.userData.baked?BAKED_GLOW:0; }); } };
     pulse();
   },650);
   // 3) restore + spotlight show-off + Twinkle cheers
@@ -1180,7 +1177,8 @@ function rumiTransform(stage,label,emoji,then){ state.rumiStage=Math.max(state.r
   $('tf-emoji').textContent=emoji; $('tf-title').textContent=coachDisplayName().toUpperCase()+' is transforming!'; $('tf-sub').textContent='✨ '+label+' ✨';
   setTimeout(()=>{ show('transform'); if(audioOn) say("You filled the harbor with harmony! Watch — Rumi is becoming a Rising Star!");
     rumiJacket.emissive.set('#FFC83D'); rumiJacket.emissiveIntensity=.6;
-    if(!rumiCape){ rumiCape=new THREE.Mesh(new THREE.ConeGeometry(.7,1.2,12,1,true),new THREE.MeshStandardMaterial({color:'#7B4FC4',emissive:'#5a3aa0',emissiveIntensity:.4,side:THREE.DoubleSide})); rumiCape.position.set(0,1,-.3); rumi.add(rumiCape);
+    if(!rumiCape&&!rumiMixer){ // only the simple stand-in wears these; the real models already look the part
+       rumiCape=new THREE.Mesh(new THREE.ConeGeometry(.7,1.2,12,1,true),new THREE.MeshStandardMaterial({color:'#7B4FC4',emissive:'#5a3aa0',emissiveIntensity:.4,side:THREE.DoubleSide})); rumiCape.position.set(0,1,-.3); rumi.add(rumiCape);
       rumiCrown=new THREE.Mesh(new THREE.OctahedronGeometry(.2),new THREE.MeshStandardMaterial({color:'#FFD24D',emissive:'#FFC83D',emissiveIntensity:1})); rumiCrown.position.set(0,2.5,0); rumi.add(rumiCrown);} burst(rumi.position,'#FFE9A8',40); },400);
   setTimeout(()=>{ hide('transform'); save(); then(); },3400);
 }
@@ -1189,7 +1187,7 @@ function twinkleEvolve(then){ log('twinkle_evolve',{form:2}); state.twinkleForm=
   show('transform'); if(audioOn) say("Twinkle is evolving into Glimmerfox!");
   let s=0; const grow=()=>{ s+=.05; twinkle.scale.setScalar(TW_SCALE*(1+Math.sin(s*Math.PI)*0.25)); if(s<1) requestAnimationFrame(grow); else twinkle.scale.setScalar(TW_SCALE*1.12); };
   grow();
-  if(!twCape){ twCape=new THREE.Mesh(new THREE.ConeGeometry(.4,.7,10,1,true),new THREE.MeshStandardMaterial({color:'#FFD24D',emissive:'#FFC83D',emissiveIntensity:.5,side:THREE.DoubleSide})); twCape.position.set(0,.6,-.35); twinkle.add(twCape);}
+  setGlimmerfox(true);
   twTailStar.material.emissiveIntensity=1.6; burst(twinkle.position,'#FFD24D',40);
   setTimeout(()=>{ hide('transform'); save(); then(); },3000);
 }
@@ -1311,6 +1309,7 @@ function routeDay(){ // restore prior cosmetics/rumi/twinkle visual state
   if(state.avatar.cosmetics.includes('hat')) addHat();
   if(state.avatar.cosmetics.includes('cape')) addCape();
   if(state.rumiStage>=2){ rumiJacket.emissive.set('#FFC83D'); rumiJacket.emissiveIntensity=.6; }
+  setGlimmerfox(state.twinkleForm>=2);
   const d=decideDay();
   if(d===-1){ $('dg-emoji').textContent='🌙'; $('dg-title').textContent='See you tomorrow!'; $('dg-text').textContent='You already played today — come back tomorrow for the next adventure! (Grown-ups can tap 👪 to continue testing.)'; show('hud'); show('daygate'); $('dg-close').onclick=()=>hide('daygate'); igniteFireflies(); if(audioOn) say("See you tomorrow!"); return; }
   if(d===-2){ $('dg-emoji').textContent='🏆'; $('dg-title').textContent='You finished all 21 days!'; $('dg-text').textContent='Three weeks of reading — amazing! More is coming soon. 💛'; show('hud'); show('daygate'); $('dg-close').onclick=()=>hide('daygate'); return; }
@@ -1340,6 +1339,16 @@ function landWish(pos){ wish=new THREE.Mesh(new THREE.OctahedronGeometry(0.3),ne
   wish.position.copy(pos); wish.position.y=0.9; addGlow(wish,{color:'#FFE9A8',size:2.2,opacity:0.85}); scene.add(wish);
   wish.userData.until=performance.now()+7000; burst(pos.clone(),'#FFE9A8',10); }
 const FPS_ON=QS.get('fps')==='1'; let fpsEl=null,fpsN=0,fpsT=performance.now(); // ?fps=1 → live fps/draw-call overlay for device profiling
+// Everyone notices everyone: friends watch the hero, the hero looks at whoever is close, then back up at the child.
+const FRIEND_ICON={rumi:'📖',mira:'🎓',zoey:'🎵'}, _eye=new THREE.Vector3(), _tgt=new THREE.Vector3();
+function livelyHeads(dt,t,moving){ const A=avatar.position, face=(p,h)=>_tgt.set(p.x,p.y+h,p.z); _eye.copy(camera.position);
+  const friends=npcs.map(n=>({g:n.g,name:n.name,n})); if(rumiMixer) friends.push({g:rumi,name:coachNameFor(state.day||1)});
+  let best=null,bd=4.2; for(const f of friends){ const d=Math.hypot(f.g.position.x-A.x,f.g.position.z-A.z); f.d=d; if(d<bd){ bd=d; best=f.g; }
+    if(f.g.userData.look) crew.look(f.g.userData.look,f.g,d<7?face(A,1.5):(Math.sin(t*.35+f.g.position.x)>.55?_eye:null),dt,.9);
+    const B=f.g.userData.bubble||(f.g.userData.bubble=crew.bubble(FRIEND_ICON[f.name]||'💜')); if(!B.parent) f.g.add(B); crew.showBubble(B,controlEnabled&&d<3.4&&d>.9,dt,t);
+    if(f.n&&d<3.1&&controlEnabled&&t>(f.n.helloT||0)){ f.n.helloT=t+25; playNpc(f.n,'wave'); f.n.waveUntil=performance.now()+1700; } } // a wave when the hero walks up
+  if(gloomling.visible){ const d=Math.hypot(gloomling.position.x-A.x,gloomling.position.z-A.z); if(d<bd){ bd=d; best=gloomling; } }
+  const L=avatar.userData.look; if(L) crew.look(L,avatar,moving||heroPerforming?null:(t%9<3.2||!best?_eye:face(best.position,best===gloomling?.8:1.5)),dt,.85); }
 const COVERS=['intro','challenge','starcheck','soundwall','shop','parent','transform','reward']; // opaque screens: the world behind them can idle
 function tick(now){ const dt=Math.min((now-lastT)/1000,.12); lastT=now; const t=now/1000;
   // ---- movement with personality: accel/decel, smooth turn, banking, idle life ----
@@ -1389,7 +1398,10 @@ function tick(now){ const dt=Math.min((now-lastT)/1000,.12); lastT=now; const t=
     if(s.magnet){ s.pop=Math.min(1,s.pop+dt*5); m.scale.setScalar(1+0.6*Math.sin(s.pop*Math.PI)); // scale up before collection
       const goal=new THREE.Vector3(avatar.position.x,1.0,avatar.position.z); m.position.lerp(goal,1-Math.exp(-dt*11)); // fly into the avatar
       if(m.position.distanceTo(goal)<0.45){ collectStar(m.position.clone()); scene.remove(m); sparkles.splice(i,1); } } }
-  if(gloomling.visible) gloomling.position.y=Math.sin(t*2)*.1;
+  crew.tick(t);
+  if(gloomling.visible){ const u=gloomling.userData, sob=Math.max(0,Math.sin(t*1.1))*Math.sin(t*9)*.012; gloomling.position.y=0; u.body.scale.set(1+Math.sin(t*2)*.022-sob,1-Math.sin(t*2)*.03+sob,1+Math.sin(t*2)*.022); // breathes, with a little sniffle
+    const near=Math.hypot(avatar.position.x-gloomling.position.x,avatar.position.z-gloomling.position.z)<6, yaw=near?Math.atan2(avatar.position.x-gloomling.position.x,avatar.position.z-gloomling.position.z):Math.sin(t*.5)*.4; gloomling.rotation.y+=(yaw-gloomling.rotation.y)*Math.min(1,dt*2.5);
+    const b=(t%4.1<.13)?.1:1; u.eyes.forEach(e=>{ e.scale.y=b; }); u.drip-=dt; if(u.drip<=0){ u.drip=.32; cine.emit({x:gloomling.position.x+(Math.random()-.5)*.9,y:1.9,z:gloomling.position.z+(Math.random()-.5)*.6,vx:0,vy:-1.1,vz:0,g:2.5,life:.75,size:.055,color:'#9fc4ff',glow:.7}); } }
   if(twinkle.visible){ const np=performance.now(), cheering=np<twCheerUntil, spinning=np<twSpinUntil;
     let baseY=Math.sin(t*3)*.12; if(cheering) baseY=Math.abs(Math.sin(t*12))*0.5; // excited hops
     if(np<twGuideUntil){ twinkle.position.lerp(twGuideTarget,1-Math.exp(-dt*2.2)); } // idle helper: fly toward what's next
@@ -1399,7 +1411,10 @@ function tick(now){ const dt=Math.min((now-lastT)/1000,.12); lastT=now; const t=
     else twinkle.position.y=baseY;
     if(spinning) twinkle.rotation.y+=dt*10; // happy spin
     else { const yaw=Math.atan2(avatar.position.x-twinkle.position.x,avatar.position.z-twinkle.position.z); twinkle.rotation.y+=(yaw-twinkle.rotation.y)*Math.min(1,dt*3); } // curious look toward you
-    const blink=(t%3.4<0.1)?0.15:1, e1=twinkle.children[6], e2=twinkle.children[7]; if(e1) e1.scale.y=blink; if(e2) e2.scale.y=blink;
+    const u=twinkle.userData, blink=(t%3.4<0.1)?0.12:1, mv=twinkleFollows?Math.min(1,avVel/5):0; u.eyes.forEach(e=>{ e.scale.y=blink; });
+    u.tail.rotation.y=Math.sin(t*(cheering?13:3.2+mv*5))*(cheering?.55:.28+mv*.15); u.tail.rotation.x=-.12*mv; // wags faster when happy
+    u.head.rotation.z=Math.sin(t*.9)*.10+(cheering?Math.sin(t*10)*.12:0); u.head.rotation.x=Math.sin(t*1.3)*.05; twinkle.rotation.x=mv*.22; u.furs.forEach(f=>{ f.userData.fur.uSway.value.z=-mv*.9; }); // leans into the run, fur streams back
+    if(u.orbit.visible){ u.orbit.rotation.y+=dt*1.4; u.orbit.children.forEach(c=>{ c.rotation.y=-u.orbit.rotation.y-twinkle.rotation.y; }); } // little stars always face the child u.star.rotation.y+=dt*1.2;
     if(twTailStar) twTailStar.material.emissiveIntensity=(cheering?1.6:.8)+Math.sin(t*6)*.3; }
   rumi.position.y=Math.sin(t*1.6)*.04; if(rumiBraid){ rumiBraid.rotation.x=Math.sin(t*1.4)*0.06; rumiBraid.rotation.z=0.35+Math.sin(t*1.1)*0.04; } // braid secondary motion
   if(rumiMixer){ const np=performance.now(); // the guide stays lively: waves when you're near, breaks into a little dance now and then
@@ -1409,6 +1424,7 @@ function tick(now){ const dt=Math.min((now-lastT)/1000,.12); lastT=now; const t=
       else if(rumiActions.wave){ playRumi('wave'); rumiWaveUntil=np+1500; }                               // a friendly wave
       rumiNextWave=np+(near?5000:9000)+Math.random()*5000; }
     if(np>=rumiWaveUntil && rumiCurrent!=='idle') playRumi('idle'); }
+  livelyHeads(dt,t,moving);
   if(reached===false && controlEnabled && Math.hypot(gloomling.position.x-avatar.position.x,gloomling.position.z-avatar.position.z)<2.0){ reachSpot(); }
   if(buildingPending && controlEnabled){ const d=doorPoint(buildingPending.g); if(Math.hypot(avatar.position.x-d.x,avatar.position.z-d.z)<1.2){ const b=buildingPending; buildingPending=null; b.act(); } }
   if(blooming&&bloom<1){ bloom=Math.min(1,bloom+dt*.45); cine.setMood(bloom*bloom*(3-2*bloom)); // moonlit → today's sky, sea, city and light

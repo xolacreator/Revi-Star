@@ -220,7 +220,7 @@ export function createCinema({ renderer, scene, camera, qs, lights }) {
   // ---------- 7. planar reflection: a second camera under the sea ----------
   const mirrorCam = new THREE.PerspectiveCamera(); mirrorCam.layers.set(REFLECT_LAYER); let mirrorRT = null;
   Object.values(lights).forEach(l => l.layers.enable(REFLECT_LAYER));
-  const mirrored = o => { o.traverse(c => { if (!c.isSprite) c.layers.enable(REFLECT_LAYER); }); return o; };
+  const mirrored = o => { o.traverse(c => { if (!c.isSprite && !c.userData.fur) c.layers.enable(REFLECT_LAYER); }); return o; };
   function renderMirror() {
     const p = camera.position, d = camera.getWorldDirection(V3()); mirrorCam.position.set(p.x, -p.y, p.z); mirrorCam.up.set(0, -1, 0);
     mirrorCam.lookAt(p.x + d.x, -p.y - d.y, p.z + d.z); mirrorCam.projectionMatrix.copy(camera.projectionMatrix); mirrorCam.projectionMatrixInverse.copy(camera.projectionMatrixInverse); mirrorCam.updateMatrixWorld();
@@ -404,6 +404,6 @@ export function createCinema({ renderer, scene, camera, qs, lights }) {
   renderer.domElement.addEventListener('webglcontextrestored', () => { bakeAll(); envMood = -1; const k = mood; mood = -1; setMood(k); applyTier(); });   // iOS drops the GPU when backgrounded
   applyTier(); setMood(0);
 
-  return { water, dock, sky, plaster, shingle, wood, pbr, grounded, glowThrough, flower, crown, batch, contact, contactFor, mirrored, burst, emit, dust, splash, petals, lampLight, lighthouseBeam, pools, setMood, setDim, render, toScreen:(x, y, z) => { const v = V3(x, y, z).project(camera); return [(v.x * .5 + .5) * innerWidth, (.5 - v.y * .5) * innerHeight]; },
+  return { water, dock, sky, plaster, shingle, wood, pbr, patch, grounded, glowThrough, flower, crown, batch, contact, contactFor, mirrored, burst, emit, dust, splash, petals, lampLight, lighthouseBeam, pools, setMood, setDim, render, toScreen:(x, y, z) => { const v = V3(x, y, z).project(camera); return [(v.x * .5 + .5) * innerWidth, (.5 - v.y * .5) * innerHeight]; },
     resize:applyTier, stats:() => { const r = { main:0, mirror:0 }; renderer.info.reset(); renderer.setRenderTarget(main); renderer.render(scene, camera); r.main = renderer.info.render.calls; if (mirrorRT) { renderer.info.reset(); renderMirror(); r.mirror = renderer.info.render.calls; } return r; }, palette:B, setBackdrop(tx) { skyU.uBg.value = tx; skyU.uHasBg.value = 1; }, setBeam(k) { beamLit = k; }, get tier() { return tier; }, get velocity() { return grade.uniforms.uVel.value.length(); } };
 }

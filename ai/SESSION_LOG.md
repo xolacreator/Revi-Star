@@ -181,3 +181,14 @@ Quality now starts at `mid`, reacts in ~2 s, tries `high` once if there is
 room, and detects the 30 fps Low Power Mode cap. New `min` tier; `low` keeps
 reflections and bloom. Below 20 fps the game no longer runs in slow motion.
 NOT verified: real phone frame rate.
+
+## 2026-12-28 — v102 Character Pass
+New `creatures.js`: Twinkle rebuilt as a furry star fox and the Gloomling as a
+sad little storm cloud (shell fur in one instanced draw each, glossy eyes,
+brows, tail). Glimmerfox now shows as three orbiting stars and survives a
+reload. The rigged cast is lit by the harbor (half glow, half PBR). Heads turn
+(additive on the Head bone after the mixer): friends watch the hero, the hero
+looks at whoever is near, then up at the child. Idols wave when approached and
+show picture bubbles (book, cap, note) instead of words. Twinkle keeps the
+0.6 scale and the off-axis position. Shell count follows the quality tier.
+Fixed: a stand-in cone cape was being added on top of the real guide model.
