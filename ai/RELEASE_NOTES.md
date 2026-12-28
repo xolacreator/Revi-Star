@@ -1,6 +1,13 @@
 # RELEASE NOTES — Harmony Harbor (Reventure)
 _Player-facing summary per deployed version. Live channel: GitHub Pages._
 
+## v103 — Lessons are toys now (2026-12-28)
+- Eight kinds of play in every lesson: pop bubbles, build a word train, solve
+  sound riddles, hunt for sounds, trace rainbows and more.
+- You hear the letter you tapped before anyone answers.
+- A tricky one comes back a little later for another go.
+- Your sad cloud friend gets their colours back as you read.
+
 ## v102 — Friends come alive (2026-12-28)
 - Twinkle is a real fluffy star fox, and the Gloomling is a sad little storm
   cloud who sniffles until you help.

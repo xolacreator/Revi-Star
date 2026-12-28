@@ -275,3 +275,75 @@ h1,h2,h3{font-family:var(--font-display);font-weight:700;letter-spacing:.2px}
 
 /* The harbor is detailed now: goodnight text needs a calm backdrop to stay readable. */
 #daygate{background:radial-gradient(120% 60% at 50% 55%,rgba(22,12,56,.80),rgba(22,12,56,.50) 60%,rgba(22,12,56,.22))}
+
+/* ---------- v103 Learning Pass: every question is its own toy ---------- */
+.challenge>.ch-friend{position:absolute;top:8px;right:6px;width:84px;height:84px;object-fit:contain;transition:filter .8s;z-index:3;pointer-events:none}
+.ch-friend.enter{animation:coachhop .62s cubic-bezier(.3,1.5,.5,1)}
+.challenge.letterpic .ch-pic{font-family:var(--font-display);font-weight:700;color:#FFD86B;line-height:1.1;font-size:92px}
+.challenge:is([data-play=pop],[data-play=train],[data-play=cards]) .coach :is(canvas,#coach-img){height:min(21vh,190px)}
+.challenge .opt{min-width:98px;min-height:84px;font-size:34px}
+.challenge .opt.dim{opacity:.32}
+/* lanterns */
+[data-play=lantern] .ch-options{gap:18px;padding-top:16px}
+.challenge[data-play=lantern] .opt{position:relative;width:98px;height:116px;border-radius:34px;border:3px solid #ffcf6b;background:radial-gradient(circle at 50% 60%,#ffdf94,#f59a3c 62%,#b8571f);color:#4a1d00;font-size:44px;box-shadow:0 0 26px rgba(255,170,70,.55),inset 0 -10px 18px rgba(120,40,0,.35)}
+.challenge[data-play=lantern] .opt::before{content:"";position:absolute;left:50%;top:-15px;width:44px;height:14px;transform:translateX(-50%);border-radius:7px 7px 2px 2px;background:#5b3a78}
+.challenge[data-play=lantern] .opt.correct{background:radial-gradient(circle at 50% 55%,#fffbe2,#ffe06a 60%,#ffb52e);color:#4a1d00;border-color:#fff3b8;box-shadow:0 0 60px 14px rgba(255,214,110,.85)}
+/* balloons */
+[data-play=balloon] .ch-options{gap:18px;padding-bottom:22px}
+.challenge[data-play=balloon] .opt{--c1:#ff9ed3;--c2:#e2458f;position:relative;width:98px;height:116px;border:0;border-radius:50% 50% 50% 50%/46% 46% 54% 54%;background:radial-gradient(circle at 34% 26%,#fff 0 7%,var(--c1) 20%,var(--c2) 88%);color:#fff;font-size:44px;text-shadow:0 2px 5px rgba(60,10,60,.65);box-shadow:0 10px 22px rgba(0,0,0,.4)}
+.challenge[data-play=balloon] .opt:nth-child(3n+2){--c1:#8fdcff;--c2:#2a7fd6}
+.challenge[data-play=balloon] .opt:nth-child(3n){--c1:#a8f3b8;--c2:#1f9a6a}
+.challenge[data-play=balloon] .opt::after{content:"";position:absolute;left:50%;top:99%;width:2px;height:24px;background:linear-gradient(#fff,transparent)}
+.challenge[data-play=balloon] .opt.correct{animation:lift 1s ease-out forwards;background:radial-gradient(circle at 34% 26%,#fff 0 7%,#ffe88f 20%,#ffb52e 88%);color:#5b2c00;text-shadow:none}
+@keyframes lift{30%{transform:translateY(8px) scale(1.06,.94)}100%{transform:translateY(-46px) rotate(5deg)}}
+/* storybooks */
+.challenge[data-play=book] .opt{--b:#7b4fc4;min-width:106px;height:104px;border:0;border-left:14px solid color-mix(in srgb,var(--b),#000 35%);border-radius:8px 14px 14px 8px;background:linear-gradient(90deg,rgba(0,0,0,.22),transparent 14%),var(--b);color:#fff;font-size:32px;padding:8px 14px;box-shadow:6px 6px 0 -1px #f7eedb,8px 8px 0 -1px rgba(0,0,0,.35),0 14px 22px rgba(0,0,0,.4)}
+.challenge[data-play=book] .opt:nth-child(3n+2){--b:#1f7fa8}
+.challenge[data-play=book] .opt:nth-child(3n){--b:#c43f78}
+.challenge[data-play=book] .opt.correct{--b:#1e9d6d;background:var(--b);color:#fff;box-shadow:6px 6px 0 -1px #f7eedb,0 0 44px rgba(126,240,192,.9)}
+/* picture cards + sound tiles */
+[data-play=cards] .ch-options{gap:14px;flex-wrap:wrap}
+.challenge .ch-options .opt.picopt{width:106px;height:112px;min-width:0;padding:0;font-size:64px;line-height:1;border:4px solid #fff;border-radius:24px;background:linear-gradient(#fdfaff,#dccff7);box-shadow:0 6px 0 #9a86cc,0 14px 22px rgba(0,0,0,.4)}
+.challenge .ch-options .opt.picopt.correct{background:linear-gradient(#eafff5,#8df0c4);box-shadow:0 6px 0 #43c79a,0 0 40px rgba(126,240,192,.9)}
+.tiles,.letters{display:flex;gap:12px;justify-content:center;width:100%}
+.tiles span{width:58px;height:62px;display:grid;place-items:center;border-radius:16px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);color:#fff;font:700 38px var(--font-display);transition:transform .16s,background .16s}
+.tiles span.on{transform:translateY(-10px) scale(1.18);background:#ffd24d;color:#4a2a00;border-color:#fff}
+/* bubbles */
+[data-play=pop] .ch-options{gap:12px 16px;max-width:350px}
+.challenge .ch-options .opt.bub{width:98px;height:98px;min-width:0;padding:0;border-radius:50%;font-size:46px;color:#fff;text-shadow:0 2px 6px rgba(20,20,80,.8);border:2px solid rgba(255,255,255,.75);background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95) 0 6%,rgba(255,255,255,.12) 18%,rgba(120,190,255,.28) 62%,rgba(255,150,230,.6) 100%);box-shadow:inset 0 0 18px rgba(255,255,255,.4),0 8px 20px rgba(0,0,0,.35);animation:bobble 3.2s ease-in-out var(--d,0s) infinite}
+@keyframes bobble{0%,100%{transform:translate(0,4px)}50%{transform:translate(3px,-7px)}}
+.challenge .ch-options .opt.bub.popped{animation:bubpop .3s ease-out forwards;pointer-events:none}
+@keyframes bubpop{to{transform:scale(1.5);opacity:0}}
+/* word train */
+.train{display:flex;align-items:flex-end;justify-content:center;gap:7px;width:100%;padding:4px 0 10px;position:relative;border-bottom:5px dashed rgba(255,255,255,.28)}
+.train .loco{font-style:normal;font-size:62px;line-height:1}
+.train .car{position:relative;width:62px;height:58px;margin-bottom:9px;display:grid;place-items:center;border-radius:10px 10px 14px 14px;border:3px dashed rgba(255,255,255,.5);color:#fff;font:700 38px var(--font-display)}
+.train .car::before,.train .car::after{content:"";position:absolute;bottom:-13px;width:16px;height:16px;border-radius:50%;background:#ffd24d;border:3px solid #6a3d9a}
+.train .car::before{left:5px}.train .car::after{right:5px}
+.train .car.full{border:3px solid #fff;background:linear-gradient(#ff9fd4,#d8478f);animation:pop .3s}
+.train.go{animation:chuff 1.5s .35s cubic-bezier(.5,0,.8,.5) both}
+.train.go::after{content:attr(data-pic);position:absolute;right:2px;bottom:52px;font-size:46px;animation:pop .4s}
+@keyframes chuff{0%{transform:none}14%{transform:translateX(9px)}100%{transform:translateX(-115vw)}}
+.letters .opt.gone{opacity:0;transform:translateY(-50px) scale(.5);transition:all .22s;pointer-events:none;animation:none}
+.trace-cv{background:radial-gradient(circle at 50% 40%,#3a2d70,#1a1338);border:2px solid rgba(200,180,255,.5);box-shadow:0 0 34px rgba(143,120,255,.5);height:374px;width:330px;max-height:50vh}
+.challenge .opt.glowhint{outline:5px solid #ffd24d;outline-offset:4px}
+.challenge :is([data-ok].correct){z-index:2}
+@media (max-height:700px){.challenge .ch-pic{font-size:64px}.challenge .opt{min-height:72px}.challenge .ch-options .opt.bub{width:82px;height:82px;font-size:38px}}
+@media (prefers-reduced-motion:reduce){.challenge .ch-options .opt.bub,.train.go,.challenge[data-play=balloon] .opt.correct{animation:none}}
+/* stage colours: each toy has its own light, with a glowing floor so the screen never reads as empty black */
+.challenge{--t1:#3a2f74;--t2:#1b1440;--t3:#5a3a9a;background:radial-gradient(70% 16% at 50% 74%,color-mix(in srgb,var(--t3),transparent 35%),transparent),radial-gradient(90% 60% at 50% 2%,var(--t1),var(--t2) 62%,#0c0820 100%)}
+.challenge[data-play=lantern]{--t1:#5a2f5e;--t2:#25143c;--t3:#a8552e}
+.challenge[data-play=balloon]{--t1:#2c5a9c;--t2:#172a5c;--t3:#3f86c8}
+.challenge[data-play=book]{--t1:#3c2f86;--t2:#1e1548;--t3:#7a4fc0}
+.challenge[data-play=pop]{--t1:#1e6a94;--t2:#10305c;--t3:#2fa3b8}
+.challenge[data-play=cards]{--t1:#5c2f7c;--t2:#2a1550;--t3:#a04a9c}
+.challenge[data-play=train]{--t1:#2b5c66;--t2:#142f48;--t3:#3a8a78}
+.hand{position:absolute;z-index:9;font-size:54px;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));animation:handtap 1s ease-in-out 3 both}
+@keyframes handtap{0%{transform:translate(8px,34px);opacity:0}25%{opacity:1}55%{transform:translate(0,0) scale(.88)}80%{opacity:1}100%{transform:translate(8px,30px);opacity:0}}
+/* three answers always share one row, on every phone */
+.challenge:is([data-play=cards],[data-play=book]) .ch-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(94%,372px);gap:12px}
+.challenge[data-play=cards] .tiles{grid-column:1/-1}
+.challenge[data-play=cards] .ch-options .opt.picopt{width:100%}
+.challenge[data-play=book] .ch-options .opt{min-width:0;width:100%;padding:8px 4px;font-size:clamp(24px,7.6vw,31px)}
+@media (max-height:700px){.challenge .coach :is(canvas,#coach-img){height:24vh}.challenge:is([data-play=pop],[data-play=train]) .coach :is(canvas,#coach-img){height:20vh}.challenge[data-play=cards] .coach :is(canvas,#coach-img){height:17vh}.challenge[data-play=cards] .ch-options .opt.picopt{height:98px;font-size:54px}}
+.worldhand{position:fixed;z-index:20;animation-iteration-count:infinite}

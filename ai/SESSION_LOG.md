@@ -192,3 +192,19 @@ looks at whoever is near, then up at the child. Idols wave when approached and
 show picture bubbles (book, cap, note) instead of words. Twinkle keeps the
 0.6 scale and the off-axis position. Shell count follows the quality tier.
 Fixed: a stand-in cone cape was being added on top of the real guide model.
+
+## 2026-12-28 — v103 Learning Pass
+Audit finding: ~82% of generated questions were "Which letter says...?". The
+generator allocated 13 kinds, dropped the unvoiced ones, then backfilled with
+one kind. It now plans only over voiced kinds. 30-day audit: 21/21 items each
+day, 8 kinds a day, max 4 of a kind, never twice in a row, 0 malformed.
+Second finding: tapped sounds were cut off instantly by praise or "Almost!".
+`sayAll` queues lines: tapped sound > feedback > prompt (or the answer).
+New shapes from existing clips: bubble pop (find all three), sound hunt
+(picture onsets), sound riddle (oral blending), word train (build the word,
+letters out of order from day 3). Missed items return three turns later.
+Lanterns, balloons, books, rainbow tracing; the Gloomling regains colour with
+each answer. A pointing hand demonstrates every new toy and the Day 1 Twinkle
+tap, which was unvoiced text before.
+Not proven: whether children learn more. That needs real testers.
+

@@ -99,6 +99,7 @@ function clipIdFor(text,explicit){ return explicit || VO_LINES[text] || null; }
 // One voice at a time across BOTH systems: stop any playing AI clip AND cancel device TTS
 // before starting either. (Otherwise a clip on headphones + TTS on the phone speaker overlap.)
 let curClip=null;
+function hush(){ sayRun++; stopAudio(); }
 function stopAudio(){ try{ speechSynthesis.cancel(); }catch(e){} if(curClip){ try{ curClip.onended=null; curClip.pause(); curClip.currentTime=0; }catch(e){} curClip=null; if(typeof duckMusic==='function') duckMusic(false); } }
 function playClip(a,then){ try{ stopAudio(); a.currentTime=0; curClip=a; if(typeof duckMusic==='function') duckMusic(true);
   a.onended=()=>{ if(curClip===a) curClip=null; if(typeof duckMusic==='function') duckMusic(false); if(then) then(); };
@@ -114,6 +115,11 @@ function say(t,{rate=null,pitch=null,then=null,char='narrator',id=null}={}){
   const pr=VOICE_PROFILE[charProfile(char)]||VOICE_PROFILE.narrator;
   try{ stopAudio(); const u=new SpeechSynthesisUtterance(t); u.rate=(rate!=null?rate:pr.rate); u.pitch=(pitch!=null?pitch:pr.pitch);
     const vv=(pr.kid?voiceKid:voiceWarm)||voice; if(vv)u.voice=vv; if(then)u.onend=then; speechSynthesis.speak(u);}catch(e){ if(then)setTimeout(then,400);} }
+// Say several lines one after another. Children must HEAR the sound they tapped before anyone comments on it.
+const hasClip=(t,char)=>{ const id=clipIdFor(t); return !!(id&&(VO_HAVE[id+'__'+charProfile(char||'narrator')]||VO_HAVE[id])); };
+let sayRun=0;
+function sayAll(list,{char='narrator',gap=130,then=null,on=null}={}){ const run=++sayRun, L=list.filter(t=>t&&hasClip(t,char));
+  const step=i=>{ if(run!==sayRun||(i&&curClip)) return; if(i>=L.length){ if(then) then(); return; } if(on) on(i); say(L[i],{char,then:()=>setTimeout(()=>step(i+1),gap)}); }; step(0); }
 // ---- Looping background music (assets/music/theme.mp3) — gapless Web Audio loop, quiet, ducks under voices ----
 let bgmGain=null, bgmSrc=null, bgmBuf=null, bgmBase=0.09, bgmReady=false, unduckT=null;
 function findLoopRegion(buf){ // trim near-silent edges so the loop is tight (no perceived gap)
@@ -722,6 +728,8 @@ let starStreak=0; // rises with consecutive correct answers — the star tick cl
 const SFX={
   starTick(){ sfx(a=>tone(a,{f:1046*Math.pow(1.122,Math.min(starStreak,6)),t:0.09,g:0.1})); },
   combo(){ sfx(a=>{ tone(a,{f:784,t:0.12,g:0.12}); tone(a,{f:1046,t:0.22,g:0.12,delay:0.11}); nz(a,{t:0.35,g:0.03,fLow:3000,fHigh:8000,delay:0.1}); }); },
+  pop(){ sfx(a=>{ tone(a,{f:420,f2:1100,t:0.09,g:0.14}); nz(a,{t:0.05,g:0.05,fLow:1500,fHigh:6000}); }); },
+  toot(){ sfx(a=>{ [0,.2].forEach(d=>{ tone(a,{f:622,type:'triangle',t:d?.34:.14,g:0.07,delay:d}); tone(a,{f:784,type:'triangle',t:d?.34:.14,g:0.06,delay:d}); }); }); },
   wood(){ sfx(a=>{ tone(a,{f:180,f2:90,type:'triangle',t:0.09,g:0.14}); nz(a,{t:0.05,g:0.05,fLow:200,fHigh:600}); }); },
   glass(){ sfx(a=>tone(a,{f:1318,t:0.25,g:0.09})); },
   leaf(){ sfx(a=>nz(a,{t:0.18,g:0.06,fLow:1500,fHigh:5000})); },
@@ -880,16 +888,29 @@ function shuffleSeed(arr,seed){ const a=arr.slice(); for(let i=a.length-1;i>0;i-
 const QUESTIONS_PER_DAY=21; // tune this to change session length
 function pickN(bank,count,day,salt){ const out=[],seen=new Set(),L=bank.length; let k=0; while(out.length<count && seen.size<L && k<L*4){ const idx=((day*7+salt+k*5)%L+L)%L; if(!seen.has(idx)){ seen.add(idx); out.push(bank[idx]); } k++; } return out; }
 function distractors2(ans,salt){ const d=[],L=LETTERBANK.length; let k=0; while(d.length<2 && k<60){ const c=LETTERBANK[((salt+k*7)%L+L)%L]; if(c[0]!==ans[0] && !d.some(o=>o[0]===c[0])) d.push(c); k++; } return d; }
-function itTrace(TL){ return {template:'trace',skillId:'phon.letter.form',letter:TL[0],pic:TL[3],prompt:`Trace the letter  ${TL[0]}  — ${TL[1]}, like ${TL[2]}!`,say:vTrace(TL),coachLine:'Trace it with your finger! ✏️'}; }
+function itTrace(TL){ return {template:'trace',snd:TL[1],skillId:'phon.letter.form',letter:TL[0],pic:TL[3],prompt:`Trace the letter  ${TL[0]}  — ${TL[1]}, like ${TL[2]}!`,say:vTrace(TL),coachLine:'Trace it with your finger! ✏️'}; }
 function itSound(L,salt){ const d=distractors2(L,salt); return {template:'soundMatch',skillId:'phon.letter.sound',pic:L[3],prompt:`Which letter says  ${L[1]}…  like  ${L[2]}?`,say:vSound(L),options:[{t:L[0],say:L[1]},{t:d[0][0],say:d[0][1]},{t:d[1][0],say:d[1][1]}],answer:L[0]}; }
 function itFirst(F,salt){ const d=distractors2(F,salt); return {template:'firstSound',skillId:'phon.onset',pic:F[3],prompt:`What sound does  “${F[2]}”  start with?`,say:vFirst(F),options:[{t:F[0],say:F[1]},{t:d[0][0],say:d[0][1]},{t:d[1][0],say:d[1][1]}],answer:F[0]}; }
 function itWord(S){ return {template:'wordPicture',skillId:'read.sightword',pic:S[1],prompt:`Which word says  “${S[0]}”?`,say:vWord(S[0]),options:[{t:S[0],say:S[0]},{t:S[2],say:S[2]},{t:S[3],say:S[3]}],answer:S[0]}; }
-function itBlend(W){ return {template:'blend',skillId:'phon.cvc.blend',pic:W[1],word:W[0],say:vBlend(W[0]),prompt:'Tap the sounds in order to read it!',sounds:W[0].split('').map(ch=>({t:ch,say:PH[ch]||ch}))}; }
+function itBlend(W,mix){ return {template:'blend',mix:!!mix,skillId:'phon.cvc.blend',pic:W[1],word:W[0],say:vBlend(W[0]),prompt:'Tap the sounds in order to read it!',sounds:W[0].split('').map(ch=>({t:ch,say:PH[ch]||ch}))}; }
 function itRhyme(R){ return {template:'rhyme',skillId:'phon.rhyme',pic:R[1],prompt:`What rhymes with  “${R[0]}”?`,say:vRhyme(R[0]),options:[{t:R[2],say:R[2]},{t:R[3],say:R[3]},{t:R[4],say:R[4]}],answer:R[2]}; }
 function itCase(L,salt){ const low=L[0].toLowerCase(), d=distractors2(L,salt); return {template:'caseMatch',skillId:'read.letter.case',pic:L[0],prompt:`Find the little  ${low}  for  ${L[0]}!`,say:vCase(L),options:[{t:low,say:L[1]},{t:d[0][0].toLowerCase(),say:d[0][1]},{t:d[1][0].toLowerCase(),say:d[1][1]}],answer:low}; }
 function itLast(W,salt){ const last=W[0].slice(-1).toUpperCase(), ans=LETTERBANK.find(e=>e[0]===last)||[last,PH[W[0].slice(-1)]||last], d=distractors2(ans,salt);
   return {template:'lastSound',skillId:'phon.coda',pic:W[1],prompt:`What sound does  “${W[0]}”  end with?`,say:vLast(W),options:[{t:ans[0],say:ans[1]},{t:d[0][0],say:d[0][1]},{t:d[1][0],say:d[1][1]}],answer:ans[0]}; }
 function itSight(W){ return {template:'sightRec',skillId:'read.sightword.hf',pic:'📖',prompt:`Tap the word —  ${W[0]}`,say:vSight(W[0]),options:[{t:W[0],say:W[0]},{t:W[1],say:W[1]},{t:W[2],say:W[2]}],answer:W[0]}; }
+// New activity shapes built entirely from clips we already have.
+const PICWORDS=[['cat','🐱'],['sun','☀️'],['dog','🐶'],['pig','🐷'],['hen','🐔'],['bed','🛏️'],['bug','🐛'],['map','🗺️'],['cup','☕'],['box','📦'],['van','🚐'],['web','🕸️'],['fox','🦊'],['hat','🎩'],['bus','🚌'],['log','🪵']]; // only pictures a five-year-old names the same way
+PICWORDS.forEach(W=>{ if(!VO_LINES[W[0]]) VO_LINES[W[0]]='word_'+W[0]; });
+const onsetOf=w=>w[0]==='k'?'c':w[0];
+function otherPics(w,salt,ok){ const out=[],L=PICWORDS.length; for(let k=0;k<L&&out.length<2;k++){ const c=PICWORDS[((salt+k*5)%L+L)%L]; if(c[0]!==w&&ok(c[0])&&!out.some(o=>o[0]===c[0])) out.push(c); } return out; }
+const picOpt=W=>({t:W[1],say:W[0],pic:true});
+function itPop(L,salt){ const d=distractors2(L,salt); return {template:'pop',skillId:'phon.letter.sound',pic:L[3],prompt:`Pop every  ${L[0]}  bubble!`,say:vSound(L),snd:L[1],
+  bubbles:shuffleSeed([L,L,L,d[0],d[0],d[1]].map(e=>({t:e[0],say:e[1]})),salt),answer:L[0]}; } // three to find: fluency, not guessing
+function itHunt(W,salt){ const o=onsetOf(W[0]), LB=LETTERBANK.find(e=>e[0].toLowerCase()===W[0][0]), d=otherPics(W[0],salt,w=>onsetOf(w)!==o);
+  return {template:'hunt',skillId:'phon.onset',pic:LB[0],letterPic:true,prompt:'What starts with this sound?',say:'hunt '+W[0],seq:[LB[1],LB[1]],options:[W,...d].map(picOpt),answer:W[1]}; }
+function itRiddle(W,salt,hard){ const snd=W[0].split('').map(ch=>PH[ch]), near=PICWORDS.filter(c=>c[0]!==W[0]&&c[0][0]===W[0][0]); let d=otherPics(W[0],salt,()=>true);
+  if(hard&&near.length){ const n=near[salt%near.length]; d=[n,...d.filter(x=>x[0]!==n[0])].slice(0,2); } // later on, one picture shares the first sound
+  return {template:'riddle',skillId:'phon.oral.blend',pic:'👂',word:W[0],prompt:'Squish the sounds! What is it?',say:'riddle '+W[0],seq:snd,tiles:W[0].split(''),options:[W,...d].map(picOpt),answer:W[1]}; }
 function allocCounts(weights,N){ const ks=Object.keys(weights), raw=ks.map(k=>weights[k]*N), counts=raw.map(x=>Math.floor(x));
   let rem=N-counts.reduce((a,b)=>a+b,0); const fr=raw.map((x,idx)=>[idx,x-Math.floor(x)]).sort((a,b)=>b[1]-a[1]);
   for(let j=0;j<rem;j++) counts[fr[j%fr.length][0]]++; const o={}; ks.forEach((k,idx)=>o[k]=counts[idx]); return o; }
@@ -897,7 +918,7 @@ function allocCounts(weights,N){ const ks=Object.keys(weights), raw=ks.map(k=>we
 // struggling skills get more practice, mastered ones step back and resurface as spiral review.
 const SKILL_OF={trace:'phon.letter.form',sound:'phon.letter.sound',case:'read.letter.case',first:'phon.onset',
   word:'read.sightword',middle:'phon.vowel.medial',family:'read.wordfamily',last:'phon.coda',rhyme:'phon.rhyme',
-  syll:'phon.syllable',sight:'read.sightword.hf',digraph:'phon.digraph',blend:'phon.cvc.blend'};
+  syll:'phon.syllable',sight:'read.sightword.hf',digraph:'phon.digraph',blend:'phon.cvc.blend',pop:'phon.letter.sound',hunt:'phon.onset',riddle:'phon.oral.blend'};
 function skillMastery(){ const m={}, h=state.history||[];
   for(let i=Math.max(0,h.length-120);i<h.length;i++){ const e=h[i]; if(!e||!e.skillId) continue;
     const r=m[e.skillId]||(m[e.skillId]={n:0,ok:0}); r.n++; if(e.firstTry) r.ok++; }
@@ -909,27 +930,20 @@ function adaptWeights(w){ const m=skillMastery(); const out={};
     out[k]=Math.max(0.005,w[k]*f); }
   return out; }
 function genActivities(day,N){ const i=day, t=Math.min(1,Math.max(0,(i-1)/16)), L=(a,b)=>a+(b-a)*t; // t: 0 (day1) → 1 (day17+) ramps difficulty
-  const c=allocCounts(adaptWeights({trace:L(.20,.05),sound:L(.17,.08),case:L(.12,.05),first:L(.10,.08),word:L(.10,.10),middle:L(.07,.10),family:L(.05,.10),last:L(.05,.09),rhyme:L(.05,.10),syll:L(.04,.07),sight:L(.03,.10),digraph:L(.01,.08),blend:L(.01,.10)}),N);
-  // Only serve questions whose prompt is already voiced (so the game is fully voiced with whatever clips exist).
-  // As more clips get generated, more skill types appear automatically. ?allskills=1 disables the filter.
-  const filterOn = Object.keys(VO_HAVE).length>=10 && QS.get('allskills')!=='1';
-  const V = arr => filterOn ? arr.filter(a=>{ const id=clipIdFor(a.say); return id && VO_HAVE[id]; }) : arr;
-  const traces=V(pickN(TRBANK,c.trace,i,11).map(itTrace));
-  const sounds=V(pickN(LETTERBANK,c.sound,i,23).map((Lx,k)=>itSound(Lx,i*3+k*5+1)));
-  const firsts=V(pickN(LETTERBANK,c.first,i,37).map((F,k)=>itFirst(F,i*5+k*7+3)));
-  const lasts=V(pickN(LASTWORDS,c.last,i,53).map((W,k)=>itLast(W,i*6+k*5+4)));
-  const words=V(pickN(SIGHTBANK,c.word,i,5).map(itWord));
-  const rhymes=V(pickN(RHYMEBANK,c.rhyme,i,29).map(itRhyme));
-  const cases=V(pickN(LETTERBANK,c.case,i,43).map((Lx,k)=>itCase(Lx,i*4+k*5+2)));
-  const sights=V(pickN(SIGHTWORDS,c.sight,i,61).map(itSight));
-  const blends=V(pickN(CVCWORDS,c.blend,i,17).map(itBlend));
-  const middles=V(pickN(CVCWORDS,c.middle,i,71).map((W,k)=>itMiddle(W,i*3+k*4+2)));
-  const families=V(pickN(FAMILYBANK,c.family,i,83).map(itFamily));
-  const digraphs=V(pickN(DIGRAPHBANK,c.digraph,i,97).map((D,k)=>itDigraph(D,i*2+k*5+1)));
-  const sylls=V(pickN(SYLLBANK,c.syll,i,101).map(itSyll));
-  const groups=[traces,sounds,firsts,middles,lasts,words,families,rhymes,cases,sylls,sights,digraphs,blends], acts=[]; let safety=0; // round-robin interleave for variety
-  while(acts.length<N && safety++<400){ let added=false; for(const g of groups){ if(g.length){ acts.push(g.shift()); added=true; if(acts.length>=N) break; } } if(!added) break; }
-  while(acts.length<N){ acts.push(itSound(LETTERBANK[(i*7+acts.length*3)%LETTERBANK.length], i+acts.length)); } // backfill safety
+  // Plan ONLY with activities that can be spoken today (new clips unlock more by themselves; ?allskills=1 shows everything).
+  // Before v103 unvoiced kinds were planned first and dropped later, so ~80% of a lesson became one repeated question.
+  const filterOn=Object.keys(VO_HAVE).length>=10&&QS.get('allskills')!=='1', can=x=>{ const id=clipIdFor(x); return !!(id&&VO_HAVE[id]); };
+  const V=arr=>filterOn?arr.filter(a=>a.seq?a.seq.every(can)&&can(a.word||a.seq[0]):can(a.say)):arr;
+  const pools={ pop:LETTERBANK.map((x,k)=>itPop(x,i*3+k*5+2)), trace:TRBANK.map(itTrace), word:SIGHTBANK.map(itWord), sound:LETTERBANK.map((x,k)=>itSound(x,i*3+k*5+1)), hunt:PICWORDS.map((x,k)=>itHunt(x,i*5+k*3+1)),
+    first:LETTERBANK.map((x,k)=>itFirst(x,i*5+k*7+3)), riddle:PICWORDS.map((x,k)=>itRiddle(x,i*4+k*3+2,t>.3)), middle:CVCWORDS.map((x,k)=>itMiddle(x,i*3+k*4+2)), last:LASTWORDS.map((x,k)=>itLast(x,i*6+k*5+4)),
+    family:FAMILYBANK.map(itFamily), rhyme:RHYMEBANK.map(itRhyme), case:LETTERBANK.map((x,k)=>itCase(x,i*4+k*5+2)), syll:SYLLBANK.map(itSyll), sight:SIGHTWORDS.map(itSight), digraph:DIGRAPHBANK.map((x,k)=>itDigraph(x,i*2+k*5+1)), blend:CVCWORDS.map(x=>itBlend(x,t>.1)) };
+  const W=adaptWeights({pop:L(.13,.07),trace:L(.12,.05),sound:L(.11,.05),case:L(.07,.05),first:L(.10,.07),hunt:L(.11,.09),word:L(.10,.10),riddle:L(.08,.13),blend:L(.06,.15),middle:L(.04,.09),family:L(.04,.09),last:L(.04,.08),rhyme:L(.05,.09),syll:L(.04,.06),sight:L(.03,.09),digraph:L(.01,.07)});
+  for(const k in pools){ pools[k]=V(pools[k]); if(!pools[k].length) delete W[k]; }
+  const sum=Object.values(W).reduce((a,b)=>a+b,0)||1; for(const k in W) W[k]/=sum;
+  const c=allocCounts(W,N), groups=Object.keys(W).map((k,j)=>({k,q:pickN(pools[k],c[k],i,11+j*13)})), acts=[]; let prev='', pw='';
+  while(acts.length<N){ const live=groups.filter(g=>g.q.length); if(!live.length) break;       // fullest pile first, never the same kind twice in a row
+    const alt=live.filter(g=>g.k!==prev), g=(alt.length?alt:live).reduce((a,b)=>b.q.length>a.q.length?b:a); let x=g.q.findIndex(q=>q.pic!==pw); if(x<0) x=0; const it=g.q.splice(x,1)[0]; acts.push(it); prev=g.k; pw=it.pic; }
+  while(acts.length<N){ const k=acts.length%2, bank=LETTERBANK[(i*7+acts.length*5)%LETTERBANK.length]; acts.push(k?itSound(bank,i+acts.length):itPop(bank,i+acts.length)); } // tiny banks only
   return acts; }
 window.__gen=(d,n)=>genActivities(d,n); // test hook: validate curriculum generation
 function genDay(day){ const i=day, gn=coachNameFor(day), GN=gn.charAt(0).toUpperCase()+gn.slice(1), labels=['Letter sounds','Reading words','Blending words'];
@@ -962,7 +976,9 @@ let curList=[], curIdx=0, onListDone=null, dayMistakes=0;
 let curPractice=false, lessonExited=false, pausedLesson=false;
 function runActivities(list,done,practice){ curList=list; curIdx=0; onListDone=done; dayMistakes=0; curPractice=!!practice; lessonExited=false; pausedLesson=false;
   setMarker(null); wipe(()=>{ show('challenge'); showBack(exitLesson); renderActivity(); }); }
-function exitLesson(){ stopAudio(); lessonExited=true; hideBack(); // pause, never punish — the day lesson resumes at the same question
+window.__skip=n=>{ curIdx=n; lessonRun++; renderActivity(); };
+window.__lesson=(l,k=0)=>{ curList=l; curIdx=k; curPractice=false; lessonExited=false; lessonRun++; onListDone=()=>{}; show('challenge'); renderActivity(); }; // test hook
+function exitLesson(){ hush(); lessonRun++; lessonExited=true; hideBack(); // pause, never punish — the day lesson resumes at the same question
   wipe(()=>{ hide('challenge'); controlEnabled=true; if(!curPractice){ pausedLesson=true; setHint('Tap the 📖 Library to keep reading!'); } }); }
 function resumeLesson(){ lessonExited=false; pausedLesson=false; controlEnabled=false; setMarker(null); $('hint').style.opacity=0;
   wipe(()=>{ show('challenge'); showBack(exitLesson); renderActivity(); }); }
@@ -1018,30 +1034,61 @@ function drawCoach(mode){ coachCurMode=mode||'smile';
   if(mode==='think'){ g.moveTo(54,ey+22); g.lineTo(66,ey+21); } else { g.moveTo(51,ey+18); g.quadraticCurveTo(60,ey+28,69,ey+18); } g.stroke(); }
 function coach(mode,line){ const l=$('coach-line'); if(l&&line!=null) l.textContent=line; drawCoach(mode||'smile'); }
 setCoachChar('rumi'); // week-1 default; startDay() switches the guide per week
+// Each kind of question is its own little toy: lanterns, balloons, books, bubbles, picture cards, a train.
+const PLAYSET={soundMatch:'lantern',firstSound:'balloon',wordPicture:'book',sightRec:'book',rhyme:'book',pop:'pop',hunt:'cards',riddle:'cards',blend:'train',trace:'trace',caseMatch:'balloon',lastSound:'balloon'};
+let seqLight=null, lessonRun=0;
+const promptLines=a=>a.seq||[a.say];
+function sayItem(a){ if(a.seq){ sayAll(a.seq,{gap:a.template==='riddle'?230:260,on:i=>{ if(seqLight) seqLight(i); }}); } else if(audioOn){ sayRun++; say(a.say,{char:coachChar}); } }
+// The friend in the corner starts gray and gets their colours back, answer by answer.
+let friendPics=null;
+function portraitOf(group,look){ const w=192, sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(30,1,.1,30), rt=new THREE.WebGLRenderTarget(w,w,{samples:4}); const keep={p:group.parent,pos:group.position.clone(),rot:group.rotation.clone(),sc:group.scale.clone(),v:group.visible}, old=renderer.getRenderTarget(), col=renderer.getClearColor(new THREE.Color()), al=renderer.getClearAlpha();
+  const sun=new THREE.DirectionalLight('#fff4e0',2.6); sun.position.set(2,4,5); sc.add(new THREE.HemisphereLight('#ffffff','#a890d8',2.4),sun); group.position.set(0,0,0); group.rotation.set(0,-.12,0); group.scale.setScalar(1); group.visible=true; sc.add(group); cam.position.set(0,look.y+.15,look.d); cam.lookAt(0,look.y,0);
+  const px=new Uint8Array(w*w*4), cv=document.createElement('canvas'); cv.width=cv.height=w; try{ renderer.setRenderTarget(rt); renderer.setClearColor('#000',0); renderer.clear(); renderer.render(sc,cam); renderer.readRenderTargetPixels(rt,0,0,w,w,px); }finally{ renderer.setRenderTarget(old); renderer.setClearColor(col,al); if(keep.p) keep.p.add(group); group.position.copy(keep.pos); group.rotation.copy(keep.rot); group.scale.copy(keep.sc); group.visible=keep.v; rt.dispose(); }
+  const g=cv.getContext('2d'), im=g.createImageData(w,w); for(let y=0;y<w;y++) for(let x=0;x<w;x++){ const s=((w-1-y)*w+x)*4,d=(y*w+x)*4; for(let k=0;k<3;k++) im.data[d+k]=255*Math.pow(px[s+k]/255,1/2.2); im.data[d+3]=px[s+3]; } g.putImageData(im,0,0); return cv.toDataURL(); }
+// First time a new toy appears, a hand shows what to do. Nobody should need to read the instructions.
+function showHow(a){ if(!['pop','hunt','riddle','blend'].includes(a.template)) return; const seen=state.seenPlay||(state.seenPlay={}); if(seen[a.template]) return; seen[a.template]=1; const run=lessonRun, at=curIdx, host=$('ch-options');
+  setTimeout(()=>{ if(run!==lessonRun||at!==curIdx||lessonExited||mistakes||host.querySelector('.correct,.popped,.gone')) return; const el=a.template==='blend'?[...host.querySelectorAll('[data-idx]')].find(b=>b.textContent===a.sounds[0].t):host.querySelector('[data-ok]'); if(!el) return; itemHints++;
+    const r=el.getBoundingClientRect(), o=$('challenge').getBoundingClientRect(), h=document.createElement('div'); h.className='hand'; h.textContent='👆'; h.style.left=(r.left-o.left+r.width*.42)+'px'; h.style.top=(r.top-o.top+$('challenge').scrollTop+r.height*.5)+'px'; $('challenge').appendChild(h); setTimeout(()=>h.remove(),3000); },a.template==='riddle'?3600:2600); }
+function showFriend(){ const el=$('ch-friend'); if(!el) return; if(!friendPics){ try{ friendPics={sad:portraitOf(gloomling,{y:.78,d:3.9}),glad:portraitOf(twinkle,{y:.80,d:4.0})}; }catch(e){ friendPics={}; } }
+  if(!friendPics.sad||curPractice){ el.classList.add('hidden'); return; } const k=curIdx/Math.max(1,curList.length), done=curIdx>=curList.length, src=done?friendPics.glad:friendPics.sad; el.classList.remove('hidden'); if(el.dataset.k!==String(done)){ el.src=src; el.dataset.k=String(done); }
+  el.style.filter=`saturate(${(.05+k*1.5).toFixed(2)}) brightness(${(.85+k*.35).toFixed(2)}) drop-shadow(0 0 ${(k*16)|0}px rgba(255,214,120,.8))`; if(curIdx) reEnter(el); }
+function renderPop(a){ const host=$('ch-options'); let left=a.bubbles.filter(b=>b.t===a.answer).length;
+  a.bubbles.forEach((o,k)=>{ const b=document.createElement('button'); b.className='opt bub'; b.textContent=o.t; b.style.setProperty('--d',(-k*.7)+'s'); if(o.t===a.answer) b.dataset.ok='1';
+    b.onclick=()=>{ if(b.classList.contains('popped')) return; if(o.t===a.answer){ b.classList.add('popped'); SFX.pop(); sparkleAt(b,7); left--; if(left) { if(audioOn){ sayRun++; say(o.say,{char:'narrator'}); } } else correct(a,b,[o.say]); }
+      else { b.classList.remove('wrongshake'); void b.offsetWidth; b.classList.add('wrongshake'); mistakes++; itemHints++; starStreak=0; coach('think','Listen again!'); sayAll([o.say,"Almost! Listen again.",a.snd],{char:coachChar}); if(mistakes>=2) glowNext(); } };
+    host.appendChild(b); }); }
+function glowNext(){ const r=$('ch-options').querySelector('[data-ok]:not(.popped)'); if(r){ r.classList.add('glowhint'); setTimeout(()=>r.classList.remove('glowhint'),1800); } }
 function renderActivity(){ if(lessonExited) return; const a=curList[curIdx]; mistakes=0; itemHints=0; itemModeled=false; itemStart=performance.now();
   coach('smile', a.coachLine || a.prompt);
+  const ch=$('challenge'); ch.dataset.play=PLAYSET[a.template]||'pad'; ch.classList.toggle('letterpic',!!a.letterPic); showFriend(); seqLight=null;
   $('ch-pic').textContent=a.pic; $('ch-prompt').textContent=a.prompt; $('ch-options').innerHTML=''; renderLights();
   reEnter($('ch-pic')); reEnter($('ch-prompt')); // PASS 6: animate the subject + question in on each item
-  if(audioOn) say(a.say,{char:coachChar});
-  $('ch-hear').onclick=()=>{ if(audioOn) say(a.say,{char:coachChar}); };
+  $('ch-hear').onclick=()=>sayItem(a);
   $('ch-hint').onclick=()=>hintActivity(a);
   log('activity_start',{skillId:a.skillId,template:a.template});
   $('challenge').classList.toggle('tracing',a.template==='trace'); // give tracing the whole stage
-  if(a.template==='blend') renderBlend(a); else if(a.template==='trace') renderTrace(a); else renderChoose(a);
+  if(a.template==='blend') renderBlend(a); else if(a.template==='trace') renderTrace(a); else if(a.template==='pop') renderPop(a); else renderChoose(a);
+  sayItem(a); showHow(a);
 }
 function shuffle(arr){ for(let i=arr.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[arr[i],arr[j]]=[arr[j],arr[i]];} return arr; }
 function renderChoose(a){ let opts=a.options.slice();
   if(dayMistakes>=2) opts=opts.filter(o=>o.t===a.answer).concat(opts.filter(o=>o.t!==a.answer).slice(0,1)); // adaptive: fewer options
-  shuffle(opts).forEach(o=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=o.t;
-    b.onclick=()=>{ if(audioOn) say(o.say,{rate:.8}); if(o.t===a.answer) correct(a,b); else wrong(a,b); };
-    $('ch-options').appendChild(b); }); }
-function renderBlend(a){ blendProgress=0;
-  a.sounds.forEach((s,idx)=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=s.t; b.dataset.idx=idx;
-    b.onclick=()=>{ if(audioOn) say(s.say,{rate:.8});
-      if(idx===blendProgress){ b.classList.add('correct'); blendProgress++; if(blendProgress===a.sounds.length){ if(audioOn) setTimeout(()=>say(a.word,{rate:.8}),300); correct(a,b);} }
-      else { mistakes++; dayMistakes++; itemHints++; if(audioOn) say("Start with the first sound!"); flashBlend(); } };
-    $('ch-options').appendChild(b); }); }
-function flashBlend(){ const n=$('ch-options').querySelector(`[data-idx="${blendProgress}"]`); if(n){ n.classList.add('glowhint'); setTimeout(()=>n.classList.remove('glowhint'),1500);} }
+  const host=$('ch-options');
+  if(a.tiles){ const row=document.createElement('div'); row.className='tiles'; a.tiles.forEach(ch=>{ const s=document.createElement('span'); s.textContent=ch; row.appendChild(s); }); host.appendChild(row); seqLight=i=>{ [...row.children].forEach((e,k)=>e.classList.toggle('on',k===i)); setTimeout(()=>{ if(row.children[i]) row.children[i].classList.remove('on'); },700); }; }
+  shuffle(opts).forEach((o,k)=>{ const b=document.createElement('button'); b.className='opt'+(o.pic?' picopt':''); b.textContent=o.t; b.style.setProperty('--k',k); if(o.t===a.answer) b.dataset.ok='1'; b._say=o.say;
+    b.onclick=()=>{ if(o.t===a.answer) correct(a,b,[o.say]); else if(b.classList.contains('dim')) sayAll([o.say]); else wrong(a,b,o.say); };
+    host.appendChild(b); }); }
+// The word train: each right letter hops into its carriage, then the whole word rides away.
+function renderBlend(a){ blendProgress=0; const host=$('ch-options'), n=a.sounds.length;
+  const tr=document.createElement('div'); tr.className='train'; tr.innerHTML='<i class="loco">🚂</i>'+a.sounds.map(()=>'<span class="car"></span>').join(''); host.appendChild(tr); const row=document.createElement('div'); row.className='letters'; host.appendChild(row);
+  let order=a.sounds.map((s,idx)=>({s,idx})); if(a.mix){ order=shuffle(order); if(order.every((o,k)=>o.idx===k)) order.push(order.shift()); } // from day 3 the letters arrive out of order, so the child builds the word
+  order.forEach(({s,idx},k)=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=s.t; b.dataset.idx=idx; b.style.setProperty('--k',k);
+    b.onclick=()=>{ if(b.classList.contains('gone')) return; const want=a.sounds[blendProgress];
+      if(want&&s.t===want.t){ const car=tr.children[blendProgress+1]; car.textContent=s.t; car.classList.add('full'); b.classList.add('gone'); SFX.wood(); blendProgress++;
+        if(blendProgress===n){ correct(a,tr,[s.say,a.word],i=>{ if(i===1){ tr.classList.add('go'); tr.dataset.pic=a.pic; SFX.toot(); } }); } else if(audioOn){ sayRun++; say(s.say,{rate:.8}); } }
+      else { mistakes++; dayMistakes++; itemHints++; b.classList.remove('wrongshake'); void b.offsetWidth; b.classList.add('wrongshake'); sayAll([s.say,want.say]); flashBlend(); } };   // hears that letter, then the one the train needs
+    row.appendChild(b); }); }
+function flashBlend(){ const L=curList[curIdx], want=L&&L.sounds&&L.sounds[blendProgress], n=want&&[...$('ch-options').querySelectorAll('[data-idx]:not(.gone)')].find(b=>b.textContent===want.t); if(n){ n.classList.add('glowhint'); setTimeout(()=>n.classList.remove('glowhint'),1500);} }
 // ---- Finger-tracing activity (multimodal: see + hear + trace + say) ----
 function letterStrokes(ch){ const arc=(cx,cy,r,a0,a1,n=26)=>{ const p=[]; for(let i=0;i<=n;i++){ const a=a0+(a1-a0)*i/n; p.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]); } return p; };
   switch(ch){
@@ -1061,17 +1108,16 @@ function densifyStrokes(strokes){ const out=[]; strokes.forEach(s=>{ for(let i=0
     for(let k=0;k<n;k++){ const t=k/n; out.push({x:x0+(x1-x0)*t,y:y0+(y1-y0)*t,hit:false}); } } const l=s[s.length-1]; out.push({x:l[0],y:l[1],hit:false}); }); return out; }
 let traceState=null;
 function renderTrace(a){ const host=$('ch-options'); host.innerHTML='';
-  const cv=document.createElement('canvas'); cv.width=300; cv.height=340; cv.className='trace-cv'; host.appendChild(cv);
-  const W=300,H=340, strokes=letterStrokes(a.letter), pts=densifyStrokes(strokes), g=cv.getContext('2d'); let done=false;
-  const draw=()=>{ g.clearRect(0,0,W,H);
-    g.lineWidth=28; g.lineCap='round'; g.lineJoin='round'; g.strokeStyle='rgba(123,79,196,0.16)'; // faint guide letter
-    strokes.forEach(s=>{ g.beginPath(); s.forEach((p,i)=>{ const x=p[0]*W,y=p[1]*H; i?g.lineTo(x,y):g.moveTo(x,y); }); g.stroke(); });
-    g.fillStyle='#FFC83D'; pts.forEach(p=>{ if(p.hit){ g.beginPath(); g.arc(p.x*W,p.y*H,11,0,7); g.fill(); } }); // golden trail where traced
-    if(!done){ const s=pts[0]; g.fillStyle='#22c55e'; g.beginPath(); g.arc(s.x*W,s.y*H,10,0,7); g.fill(); g.fillStyle='#fff'; g.font='bold 14px sans-serif'; g.textAlign='center'; g.fillText('▶',s.x*W,s.y*H+5); } };
+  const cv=document.createElement('canvas'); cv.width=600; cv.height=680; cv.className='trace-cv'; host.appendChild(cv);
+  const W=300,H=340, strokes=letterStrokes(a.letter), pts=densifyStrokes(strokes), g=cv.getContext('2d'); g.scale(2,2); let done=false; const HUE=i=>`hsl(${(300+i/pts.length*240)%360} 100% 70%)`;
+  const path=(w,c)=>{ g.lineWidth=w; g.strokeStyle=c; strokes.forEach(s=>{ g.beginPath(); s.forEach((p,i)=>{ const x=p[0]*W,y=p[1]*H; i?g.lineTo(x,y):g.moveTo(x,y); }); g.stroke(); }); };
+  const draw=()=>{ g.clearRect(0,0,W,H); g.lineCap=g.lineJoin='round'; path(46,'rgba(170,150,255,.55)'); path(40,'#241b4a'); g.setLineDash([1,13]); path(4,'rgba(255,255,255,.55)'); g.setLineDash([]);
+    pts.forEach((p,i)=>{ if(p.hit){ g.fillStyle=HUE(i); g.beginPath(); g.arc(p.x*W,p.y*H,17,0,7); g.fill(); } }); pts.forEach((p,i)=>{ if(p.hit&&i%3===0){ g.fillStyle='rgba(255,255,255,.75)'; g.beginPath(); g.arc(p.x*W-4,p.y*H-5,3,0,7); g.fill(); } }); // rainbow trail
+    if(!done){ const s=pts.find(p=>!p.hit)||pts[0]; g.font='38px system-ui,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.shadowColor='rgba(255,220,120,.95)'; g.shadowBlur=22; g.fillText('⭐',s.x*W,s.y*H+2); g.shadowBlur=0; } };   // the star waits exactly where the finger goes next
   const at=e=>{ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}; };
   const move=e=>{ if(done) return; const q=at(e); let any=false; pts.forEach(p=>{ if(!p.hit && Math.hypot(p.x-q.x,p.y-q.y)<0.075){ p.hit=true; any=true; } });
     if(any){ draw(); if(pts.filter(p=>p.hit).length/pts.length>=0.82){ done=true; complete(); } } };
-  const complete=()=>{ chime('good'); coach('cheer',(a.letter+'! You traced it!')); if(audioOn) say(a.letter+'! '+(a.say||''),{rate:.8,char:coachChar}); setTimeout(()=>correct(a,document.createElement('button')),350); };
+  const complete=()=>{ correct(a,cv,[a.snd||PH[a.letter.toLowerCase()]]); };
   cv.addEventListener('pointerdown',e=>{ cv.setPointerCapture&&cv.setPointerCapture(e.pointerId); move(e); });
   cv.addEventListener('pointermove',e=>{ if(e.buttons||e.pressure>0) move(e); });
   traceState={pts,draw,move,complete,get done(){return done;}}; draw();
@@ -1079,27 +1125,28 @@ function renderTrace(a){ const host=$('ch-options'); host.innerHTML='';
 function hintActivity(a){ itemHints++; log('hint_used',{skillId:a.skillId}); coach('think',"Here's a little help — watch!");
   if(a.template==='trace'){ if(traceState){ let n=0; const cap=Math.ceil(traceState.pts.length*0.5); const reveal=()=>{ if(n<cap){ traceState.pts[n].hit=true; n++; traceState.draw(); setTimeout(reveal,40);} }; reveal(); } if(audioOn) say("Trace along the glowing line, like this!",{char:coachChar}); return; }
   if(a.template==='blend'){ flashBlend(); if(audioOn) say("Tap this one next!",{char:coachChar}); return; }
+  if(a.template==='pop'){ glowNext(); sayItem(a); return; }
   const btns=[...$('ch-options').querySelectorAll('.opt')];
-  const w=btns.find(b=>b.textContent!==a.answer&&!b.classList.contains('dim')); if(w) w.classList.add('dim');
-  const r=btns.find(b=>b.textContent===a.answer); if(r){ r.classList.add('glowhint'); setTimeout(()=>r.classList.remove('glowhint'),1600);} if(audioOn) say(a.say,{char:coachChar}); }
-function wrong(a,btn){ mistakes++; starStreak=0; dayMistakes++; itemHints++; btn.classList.add('dim'); btn.classList.remove('wrongshake'); void btn.offsetWidth; btn.classList.add('wrongshake'); coach('think',"Almost! Let's try again."); if(audioOn) say("Almost! Listen again.",{char:coachChar});
-  if(mistakes>=2){ itemModeled=true; const r=[...$('ch-options').querySelectorAll('.opt')].find(b=>b.textContent===a.answer);
-    if(r){ r.classList.add('glowhint'); if(audioOn) say(`This one says ${a.answer}. Tap it with me!`,{id:'xtra_thisone'}); r.onclick=()=>{ if(audioOn) say(a.answer,{rate:.8,char:coachChar}); correct(a,r);}; } } }
-function correct(a,btn){ btn.classList.remove('glowhint'); btn.classList.add('correct'); chime('good'); burst(lighthouse.position,'#FFE9A8',10); twCheerUntil=performance.now()+900; heroEmote('cheer',900); // Twinkle + hero cheer learning success
+  const w=btns.find(b=>!b.dataset.ok&&!b.classList.contains('dim')); if(w) w.classList.add('dim'); glowNext(); sayItem(a); }
+function wrong(a,btn,heard){ mistakes++; starStreak=0; dayMistakes++; itemHints++; btn.classList.add('dim'); btn.classList.remove('wrongshake'); void btn.offsetWidth; btn.classList.add('wrongshake'); coach('think',"Almost! Let's try again.");
+  const r=$('ch-options').querySelector('[data-ok]'), show=mistakes>=2&&r; if(show){ itemModeled=true; r.classList.add('glowhint'); } // second miss: show it and say it together
+  sayAll([heard,"Almost! Listen again.",...(show?[r._say]:promptLines(a))],{char:coachChar}); }
+function correct(a,btn,heard=[],on=null){ btn.classList.remove('glowhint'); btn.classList.add('correct'); chime('good'); burst(lighthouse.position,'#FFE9A8',10); twCheerUntil=performance.now()+900; heroEmote('cheer',900); // Twinkle + hero cheer learning success
   sparkleAt(btn,12); coachHop(); starStreak++; earnStars(1); flyStars(btn,3); // stars visibly fly to the progress bar — wealth you can see
   if(delight.reward===null){ delight.reward=Math.round(performance.now()-launchT); log('first_reward',{ms:delight.reward}); }
   const firstTry=(mistakes===0&&itemHints===0);
   state.history.push({day:state.day,skillId:a.skillId,correct:true,hints:itemHints,modeled:itemModeled,firstTry,ms:Math.round(performance.now()-itemStart)});
   SESS.items++; SESS.hints+=itemHints; log('activity_item',{skillId:a.skillId,correct:true,hints:itemHints,modeled:itemModeled,firstTry});
   save();
-  [...$('ch-options').querySelectorAll('.opt')].forEach(b=>b.onclick=null);
+  [...$('ch-options').querySelectorAll('.opt')].forEach(b=>b.onclick=null); const run=lessonRun, missed=mistakes>0;
   const p=praises[(Math.random()*praises.length)|0]; coach('cheer',p);
   let advanced=false;
-  const adv=()=>{ if(advanced||lessonExited) return; advanced=true; curIdx++; renderLights(); // advance once praise ends OR the cap fires
+  const adv=()=>{ if(advanced||lessonExited||run!==lessonRun) return; advanced=true; curIdx++; renderLights(); showFriend();
+    if(missed&&!a.retry&&curIdx+2<curList.length){ curList[curIdx+2]={...a,retry:true}; log('retry_queued',{skillId:a.skillId}); } // a missed one quietly comes back a little later, while it is still fresh // advance once praise ends OR the cap fires
     if(curIdx<curList.length){ setTimeout(renderActivity, midSetBeat()?1700:280); } // a breath between items
-    else { hideBack(); wipe(()=>{ hide('challenge'); onListDone(); }); } };
-  if(audioOn) say(p,{char:coachChar,then:adv}); else setTimeout(adv,450);
-  setTimeout(adv,1700); // safety cap — never let a stuck audio clip freeze the game
+    else { hideBack(); sparkleAt($('ch-friend'),12); setTimeout(()=>wipe(()=>{ hide('challenge'); onListDone(); }),curPractice?0:650); } };
+  if(audioOn) sayAll([...heard,p],{char:coachChar,then:adv,on}); else { if(on) heard.forEach((_,i)=>on(i)); setTimeout(adv,900); }
+  setTimeout(adv,1700+heard.length*1300); // safety cap — never let a stuck audio clip freeze the game
 }
 
 // =====================================================================
@@ -1164,11 +1211,13 @@ function dayProgress(){
   }
 }
 function enableTwinkleTap(){ controlEnabled=false; setHint('Tap Twinkle to befriend! 🦊✨');
-  const tap=e=>{ ndc.x=(e.clientX/innerWidth)*2-1; ndc.y=-(e.clientY/innerHeight)*2+1; ray.setFromCamera(ndc,camera);
-    if(ray.intersectObject(twinkle,true).length){ renderer.domElement.removeEventListener('pointerdown',tap); burst(twinkle.position,'#FF8FCF',30); chime('good'); $('hint').style.opacity=0; twinkleFollows=true;
-      // Rumi gets a quick Rising-Star moment, then the HEADLINE: the child's own avatar grows.
-      speak('Twinkle',"*happy twinkle!* 🦊💛","Aww! ▶",()=>rumiTransform(2,'RISING STAR','🌟',()=>avatarTransform(addStar,'Star Hunter Trainee',rewardDay))); } };
-  renderer.domElement.addEventListener('pointerdown',tap);
+  let met=false; const hand=document.createElement('div'); hand.className='hand worldhand'; hand.textContent='👆'; document.body.appendChild(hand);
+  const place=()=>{ if(met) return; const q=cine.toScreen(twinkle.position.x,twinkle.position.y+.35,twinkle.position.z), x=q[0], y=q[1]; hand.style.left=Math.max(20,Math.min(innerWidth-60,x-16))+'px'; hand.style.top=Math.max(60,Math.min(innerHeight-80,y))+'px'; requestAnimationFrame(place); }; place();
+  const befriend=()=>{ if(met) return; met=true; hand.remove(); renderer.domElement.removeEventListener('pointerdown',tap); burst(twinkle.position,'#FF8FCF',30); chime('good'); $('hint').style.opacity=0; twinkleFollows=true;
+    // Rumi gets a quick Rising-Star moment, then the HEADLINE: the child's own avatar grows.
+    speak('Twinkle',"*happy twinkle!* 🦊💛","Aww! ▶",()=>rumiTransform(2,'RISING STAR','🌟',()=>avatarTransform(addStar,'Star Hunter Trainee',rewardDay))); };
+  let misses=0; const tap=e=>{ const q=cine.toScreen(twinkle.position.x,twinkle.position.y+.35,twinkle.position.z); if(Math.hypot(e.clientX-q[0],e.clientY-q[1])<80||++misses>=3) befriend(); }; // small fingers: near is good enough, three tries always works
+  renderer.domElement.addEventListener('pointerdown',tap); setTimeout(befriend,20000);                                                                            // and nobody is ever stranded here
 }
 function tfPortrait(src){ const im=$('tf-img'),em=$('tf-emoji'); if(!im||!em) return; // storybook circular portrait when we have art, emoji otherwise
   if(src){ im.src=src; im.classList.remove('hidden'); em.classList.add('hidden'); } else { im.classList.add('hidden'); em.classList.remove('hidden'); } }
